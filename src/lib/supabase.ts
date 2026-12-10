@@ -9,6 +9,6 @@ if (!supabaseUrl || !supabaseAnonKey) {
   )
 }
 
-// Single shared client. All data access must go through services in src/lib
-// (or future src/services), never directly from UI components.
+// Single shared client. All data access must go through modules in src/services,
+// never directly from UI components.
 export const supabase = createClient(supabaseUrl, supabaseAnonKey)

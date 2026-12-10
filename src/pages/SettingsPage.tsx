@@ -1,3 +1,5 @@
+import { useLocation } from 'react-router'
+
 import { useSession } from '@/app/useSession'
 import { BrandingForm, type BrandingFormValues } from '@/components/academy/BrandingForm'
 import { PageHeader } from '@/components/layout/PageHeader'
@@ -10,6 +12,7 @@ const ROLE_LABELS = { owner: 'Director', coach: 'Entrenador', player: 'Alumno / 
 
 export function SettingsPage() {
   const { session, membership, refreshMembership } = useSession()
+  const logoFailed = (useLocation().state as { logoFailed?: boolean } | null)?.logoFailed === true
   if (!membership) return null
   const { academy, role } = membership
 
@@ -23,6 +26,11 @@ export function SettingsPage() {
     <>
       <PageHeader title="Ajustes" description="Configuración de la academia y tu cuenta." />
       <div className="flex flex-col gap-4">
+        {logoFailed && (
+          <p role="alert" className="rounded-md border-2 border-destructive p-3 font-semibold text-destructive">
+            La academia se creó, pero el logo no se pudo subir. Vuelve a intentarlo aquí.
+          </p>
+        )}
         {role === 'owner' && (
           <Card>
             <CardHeader>

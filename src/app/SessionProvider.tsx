@@ -33,7 +33,10 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     let cancelled = false
     const request = userId ? getMyMembership(userId) : Promise.resolve(null)
     request
-      .catch(() => null)
+      .catch((err) => {
+        console.error('Could not load academy membership', err)
+        return null
+      })
       .then((result) => {
         if (cancelled) return
         setMembership(result)

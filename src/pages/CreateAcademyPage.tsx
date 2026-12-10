@@ -14,9 +14,19 @@ export function CreateAcademyPage() {
 
   async function handleCreate({ name, primaryColor, logoFile }: BrandingFormValues) {
     const academy = await createAcademy({ name, primaryColor })
-    if (logoFile) await uploadAcademyLogo(academy, logoFile)
+    let logoFailed = false
+    if (logoFile) {
+      // The academy already exists: a logo failure must not block onboarding
+      // (retrying here would create a second academy).
+      try {
+        await uploadAcademyLogo(academy, logoFile)
+      } catch (err) {
+        console.error('Logo upload failed', err)
+        logoFailed = true
+      }
+    }
     await refreshMembership()
-    navigate('/', { replace: true })
+    navigate(logoFailed ? '/ajustes' : '/', { replace: true, state: { logoFailed } })
   }
 
   return (

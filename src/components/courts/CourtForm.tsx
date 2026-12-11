@@ -54,6 +54,7 @@ export function CourtForm({ idPrefix, initial, submitLabel, onSubmit, onCancel }
           onChange={(e) => setName(e.target.value)}
           maxLength={40}
           placeholder="Ej. Cancha 1"
+          disabled={submitting}
           required
         />
       </div>
@@ -67,6 +68,7 @@ export function CourtForm({ idPrefix, initial, submitLabel, onSubmit, onCancel }
               type="button"
               variant={surface === value ? 'default' : 'outline'}
               aria-pressed={surface === value}
+              disabled={submitting}
               onClick={() => setSurface(value)}
             >
               {SURFACE_LABELS[value]}

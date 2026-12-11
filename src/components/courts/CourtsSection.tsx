@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { toSpanishError } from '@/lib/errorMessage'
@@ -17,28 +17,33 @@ export function CourtsSection({ academyId }: CourtsSectionProps) {
   const [courts, setCourts] = useState<Court[] | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
 
+  // Each load gets a number; only the newest one may update the list, so a
+  // slow, older response can never overwrite newer data.
+  const latestLoad = useRef(0)
+
   const reload = useCallback(async () => {
+    const loadId = ++latestLoad.current
     try {
-      setCourts(await listCourts(academyId))
+      const rows = await listCourts(academyId)
+      if (loadId !== latestLoad.current) return
+      setCourts(rows)
       setLoadError(null)
     } catch (err) {
+      if (loadId !== latestLoad.current) return
       setLoadError(toSpanishError(err))
     }
   }, [academyId])
 
   // Initial load; later reloads happen after each change.
   useEffect(() => {
-    let cancelled = false
+    const loadId = ++latestLoad.current
     listCourts(academyId)
       .then((rows) => {
-        if (!cancelled) setCourts(rows)
+        if (loadId === latestLoad.current) setCourts(rows)
       })
       .catch((err: unknown) => {
-        if (!cancelled) setLoadError(toSpanishError(err))
+        if (loadId === latestLoad.current) setLoadError(toSpanishError(err))
       })
-    return () => {
-      cancelled = true
-    }
   }, [academyId])
 
   async function handleCreate(values: CourtInput) {

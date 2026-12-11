@@ -1,7 +1,8 @@
-import { useLocation } from 'react-router'
+import { useLocation, useSearchParams } from 'react-router'
 
 import { useSession } from '@/app/useSession'
 import { BrandingForm, type BrandingFormValues } from '@/components/academy/BrandingForm'
+import { CoachesSection } from '@/components/coaches/CoachesSection'
 import { CourtsSection } from '@/components/courts/CourtsSection'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Button } from '@/components/ui/button'
@@ -13,7 +14,10 @@ const ROLE_LABELS = { owner: 'Director', coach: 'Entrenador', player: 'Alumno / 
 
 export function SettingsPage() {
   const { session, membership, refreshMembership } = useSession()
-  const logoFailed = (useLocation().state as { logoFailed?: boolean } | null)?.logoFailed === true
+  const [searchParams] = useSearchParams()
+  const logoFailed =
+    (useLocation().state as { logoFailed?: boolean } | null)?.logoFailed === true ||
+    searchParams.get('logo') === 'fallido'
   if (!membership) return null
   const { academy, role } = membership
 
@@ -52,6 +56,8 @@ export function SettingsPage() {
         )}
 
         {role === 'owner' && <CourtsSection key={academy.id} academyId={academy.id} />}
+
+        {role === 'owner' && <CoachesSection key={academy.id} academyId={academy.id} />}
 
         <Card>
           <CardHeader>

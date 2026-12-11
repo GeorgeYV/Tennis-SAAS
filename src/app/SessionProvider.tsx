@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
 
 import { applyBrandColor } from '@/lib/brandColor'
@@ -14,9 +14,17 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   const [loadedFor, setLoadedFor] = useState<string | null | undefined>(undefined)
 
   const userId = session?.user.id ?? null
+  // Latest signed-in user, read after async loads finish.
+  const currentUserId = useRef(userId)
+  useEffect(() => {
+    currentUserId.current = userId
+  }, [userId])
 
+  // Ignores the result if the user signed out or changed while loading, so
+  // one account's academy can never be shown in another account's session.
   const loadMembership = useCallback(async (id: string | null) => {
-    setMembership(id ? await getMyMembership(id) : null)
+    const result = id ? await getMyMembership(id) : null
+    if (currentUserId.current === id) setMembership(result)
   }, [])
 
   // Track the auth session.

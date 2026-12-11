@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { DEFAULT_BRAND_COLOR } from '@/lib/brandColor'
 import { toSpanishError } from '@/lib/errorMessage'
+import { MembershipCheckError } from '@/lib/membershipCheckError'
 
 export type BrandingFormValues = {
   name: string
@@ -38,6 +39,9 @@ export function BrandingForm({
   const [error, setError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  // The save may have worked but could not be confirmed: offer a reload
+  // instead of letting the user submit again.
+  const [needsReload, setNeedsReload] = useState(false)
 
   // Free the temporary preview URL when it is replaced or on unmount.
   useEffect(() => {
@@ -58,6 +62,7 @@ export function BrandingForm({
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
+    if (needsReload) return
     setError(null)
     setSaved(false)
     if (name.trim().length < 2) {
@@ -72,6 +77,7 @@ export function BrandingForm({
       setSaved(true)
     } catch (err) {
       setError(toSpanishError(err))
+      setNeedsReload(err instanceof MembershipCheckError)
     } finally {
       setSubmitting(false)
     }
@@ -132,9 +138,15 @@ export function BrandingForm({
         </p>
       )}
 
-      <Button type="submit" size="lg" disabled={submitting}>
-        {submitting ? 'Guardando…' : submitLabel}
-      </Button>
+      {needsReload ? (
+        <Button type="button" size="lg" onClick={() => window.location.reload()}>
+          Recargar la página
+        </Button>
+      ) : (
+        <Button type="submit" size="lg" disabled={submitting}>
+          {submitting ? 'Guardando…' : submitLabel}
+        </Button>
+      )}
     </form>
   )
 }

@@ -80,7 +80,7 @@ export async function listStudents(academyId: string): Promise<Student[]> {
     )
 }
 
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+export const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 // Returns null when the student does not exist, is not visible to the user,
 // or the id is not even a valid uuid (e.g. a mistyped URL).
@@ -107,8 +107,12 @@ export async function createStudent(academyId: string, studentId: string, input:
     .single()
   if (!error) return toStudent(data as StudentRow)
   if (error.code === '23505' && error.message.includes('students_pkey')) {
+    // Stored by an earlier attempt: apply what the form holds now.
     const existing = await getStudent(academyId, studentId)
-    if (existing) return existing
+    if (existing) {
+      await updateStudent(academyId, studentId, input)
+      return { ...existing, ...input }
+    }
   }
   throw error
 }

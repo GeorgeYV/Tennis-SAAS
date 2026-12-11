@@ -62,8 +62,9 @@ export function CoachesSection({ academyId }: CoachesSectionProps) {
       })
   }, [academyId])
 
-  // Runs a change, then refreshes. A refresh failure is reported apart, so a
-  // change that worked is never shown as failed.
+  // Runs a change, then always refreshes (a failed request may still have
+  // been saved). A refresh failure is reported apart, so a change that
+  // worked is never shown as failed.
   async function run(action: () => Promise<unknown>) {
     setError(null)
     setBusy(true)
@@ -71,8 +72,6 @@ export function CoachesSection({ academyId }: CoachesSectionProps) {
       await action()
     } catch (err) {
       setError(toSpanishError(err))
-      setBusy(false)
-      return
     }
     await reload()
     setBusy(false)

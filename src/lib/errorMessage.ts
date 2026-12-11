@@ -13,7 +13,7 @@ export function toSpanishError(error: unknown): string {
   if (message.includes('Already a member')) return 'Ya perteneces a esa academia.'
   if (message.includes('Already in an academy')) return 'Tu cuenta ya pertenece a una academia.'
   if (message.includes('membership check failed'))
-    return 'No pudimos confirmar si te uniste a la academia. Recarga la página antes de volver a usar el código.'
+    return 'No pudimos confirmar si se guardó. Recarga la página antes de volver a intentarlo.'
   if (message.includes('Invalid display name')) return 'Escribe tu nombre (al menos 2 caracteres).'
   if (message.includes('row-level security')) return `Sin permiso para este cambio. (Detalle: ${message})`
   if (message.includes('permission denied')) return `Sin permiso en la base de datos. (Detalle: ${message})`

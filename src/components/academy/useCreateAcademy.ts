@@ -44,7 +44,8 @@ export function useCreateAcademy() {
         navigate(logoFailed ? '/ajustes' : '/', { replace: true, state: { logoFailed } })
       } catch (err) {
         console.error('Could not refresh membership after creating the academy', err)
-        window.location.assign(logoFailed ? '/ajustes' : '/')
+        // Query flag survives the full reload (router state does not).
+        window.location.assign(logoFailed ? '/ajustes?logo=fallido' : '/')
       }
     },
     [refreshMembership, navigate],

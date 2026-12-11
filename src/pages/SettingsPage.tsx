@@ -1,4 +1,4 @@
-import { useLocation } from 'react-router'
+import { useLocation, useSearchParams } from 'react-router'
 
 import { useSession } from '@/app/useSession'
 import { BrandingForm, type BrandingFormValues } from '@/components/academy/BrandingForm'
@@ -14,7 +14,10 @@ const ROLE_LABELS = { owner: 'Director', coach: 'Entrenador', player: 'Alumno / 
 
 export function SettingsPage() {
   const { session, membership, refreshMembership } = useSession()
-  const logoFailed = (useLocation().state as { logoFailed?: boolean } | null)?.logoFailed === true
+  const [searchParams] = useSearchParams()
+  const logoFailed =
+    (useLocation().state as { logoFailed?: boolean } | null)?.logoFailed === true ||
+    searchParams.get('logo') === 'fallido'
   if (!membership) return null
   const { academy, role } = membership
 

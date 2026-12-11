@@ -1,7 +1,8 @@
--- Coaches: an account can only belong to one academy for now.
--- The app only opens a user's first academy, so redeeming a code while
--- already in an academy would grant access the user cannot use.
--- Replaces accept_invitation() from 20261211010000_coach_invitations.sql.
+-- One academy per account for now: the app only opens a user's first
+-- academy, so a second membership would grant access the user cannot use.
+-- create_academy() and accept_invitation() take the same per-user lock and
+-- refuse to add a membership when the account already has one.
+-- Replaces both functions from earlier migrations.
 
 create or replace function public.accept_invitation(p_code text, p_display_name text)
 returns uuid
@@ -25,7 +26,7 @@ begin
   -- One academy per account for now (the app only opens the first one).
   -- The per-user lock makes two redemptions at once run one after the other,
   -- so the second one sees the first membership and is rejected.
-  perform pg_advisory_xact_lock(hashtext('accept_invitation:' || v_user_id::text));
+  perform pg_advisory_xact_lock(hashtext('academy_membership:' || v_user_id::text));
   if exists (select 1 from public.memberships m where m.user_id = v_user_id) then
     raise exception 'Already in an academy' using errcode = '23505';
   end if;
@@ -61,3 +62,37 @@ $$;
 -- Privileges are kept by "create or replace", restated here for clarity.
 revoke execute on function public.accept_invitation(text, text) from public, anon;
 grant execute on function public.accept_invitation(text, text) to authenticated;
+
+create or replace function public.create_academy(p_name text, p_primary_color text default '#1f7a4d')
+returns public.academies
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_user_id uuid := auth.uid();
+  v_academy public.academies;
+begin
+  if v_user_id is null then
+    raise exception 'Not authenticated' using errcode = '28000';
+  end if;
+
+  -- Same lock as accept_invitation(), so the two cannot both succeed.
+  perform pg_advisory_xact_lock(hashtext('academy_membership:' || v_user_id::text));
+  if exists (select 1 from public.memberships m where m.user_id = v_user_id) then
+    raise exception 'Already in an academy' using errcode = '23505';
+  end if;
+
+  insert into public.academies (name, primary_color)
+  values (btrim(p_name), coalesce(p_primary_color, '#1f7a4d'))
+  returning * into v_academy;
+
+  insert into public.memberships (academy_id, user_id, role)
+  values (v_academy.id, v_user_id, 'owner');
+
+  return v_academy;
+end;
+$$;
+
+revoke execute on function public.create_academy(text, text) from public, anon;
+grant execute on function public.create_academy(text, text) to authenticated;

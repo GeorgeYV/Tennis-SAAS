@@ -3,14 +3,13 @@ import { useNavigate } from 'react-router'
 
 import { useSession } from '@/app/useSession'
 import { BrandingForm, type BrandingFormValues } from '@/components/academy/BrandingForm'
-import { JoinAcademyForm, type JoinAcademyValues } from '@/components/coaches/JoinAcademyForm'
-import { MembershipCheckError } from '@/components/coaches/membershipCheckError'
+import { JoinAcademyForm } from '@/components/coaches/JoinAcademyForm'
+import { useJoinAcademy } from '@/components/coaches/useJoinAcademy'
 import { AuthLayout } from '@/components/layout/AuthLayout'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { createAcademy, uploadAcademyLogo } from '@/services/academies'
 import { signOut } from '@/services/auth'
-import { acceptInvitation } from '@/services/coaches'
 
 type Mode = 'create' | 'join'
 
@@ -20,6 +19,7 @@ export function CreateAcademyPage() {
   const { refreshMembership } = useSession()
   const navigate = useNavigate()
   const [mode, setMode] = useState<Mode>('create')
+  const joinAcademy = useJoinAcademy()
   // Locks the mode switch while either form is saving.
   const [submitting, setSubmitting] = useState(false)
 
@@ -47,32 +47,6 @@ export function CreateAcademyPage() {
     }
     await refreshMembership()
     navigate(logoFailed ? '/ajustes' : '/', { replace: true, state: { logoFailed } })
-  }
-
-  async function handleJoin({ code, displayName }: JoinAcademyValues) {
-    try {
-      await acceptInvitation(code, displayName)
-    } catch (err) {
-      // The server may have saved the join even if the answer was lost.
-      // Reload the membership: if it exists, the route guard moves the user
-      // into the app. If even that fails, ask for a page reload instead of
-      // letting them retry a code that may already be used.
-      try {
-        await refreshMembership()
-      } catch {
-        throw new MembershipCheckError()
-      }
-      throw err
-    }
-    // The code is now used: never send the user back to the form. If the
-    // refresh fails, a full reload loads the new membership instead.
-    try {
-      await refreshMembership()
-      navigate('/', { replace: true })
-    } catch (err) {
-      console.error('Could not refresh membership after joining', err)
-      window.location.assign('/')
-    }
   }
 
   return (
@@ -108,7 +82,7 @@ export function CreateAcademyPage() {
           {mode === 'create' ? (
             <BrandingForm submitLabel="Crear academia" onSubmit={(values) => withLock(() => handleCreate(values))} />
           ) : (
-            <JoinAcademyForm onSubmit={(values) => withLock(() => handleJoin(values))} />
+            <JoinAcademyForm onSubmit={(values) => withLock(() => joinAcademy(values))} />
           )}
           <Button variant="ghost" onClick={() => signOut()}>
             Cerrar sesión

@@ -5,6 +5,8 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toSpanishError } from '@/lib/errorMessage'
 
+import { MembershipCheckError } from './membershipCheckError'
+
 export type JoinAcademyValues = {
   code: string
   displayName: string
@@ -23,6 +25,7 @@ export function JoinAcademyForm({ onSubmit }: JoinAcademyFormProps) {
   const [displayName, setDisplayName] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
+  const [needsReload, setNeedsReload] = useState(false)
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
@@ -41,6 +44,7 @@ export function JoinAcademyForm({ onSubmit }: JoinAcademyFormProps) {
       await onSubmit({ code, displayName: name })
     } catch (err) {
       setError(toSpanishError(err))
+      setNeedsReload(err instanceof MembershipCheckError)
       setSubmitting(false)
     }
   }
@@ -84,9 +88,15 @@ export function JoinAcademyForm({ onSubmit }: JoinAcademyFormProps) {
         </p>
       )}
 
-      <Button type="submit" size="lg" disabled={submitting}>
-        {submitting ? 'Uniéndote…' : 'Unirme a la academia'}
-      </Button>
+      {needsReload ? (
+        <Button type="button" size="lg" onClick={() => window.location.reload()}>
+          Recargar la página
+        </Button>
+      ) : (
+        <Button type="submit" size="lg" disabled={submitting}>
+          {submitting ? 'Uniéndote…' : 'Unirme a la academia'}
+        </Button>
+      )}
     </form>
   )
 }

@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router'
 import { useSession } from '@/app/useSession'
 import { BrandingForm, type BrandingFormValues } from '@/components/academy/BrandingForm'
 import { JoinAcademyForm, type JoinAcademyValues } from '@/components/coaches/JoinAcademyForm'
+import { MembershipCheckError } from '@/components/coaches/membershipCheckError'
 import { AuthLayout } from '@/components/layout/AuthLayout'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -59,7 +60,7 @@ export function CreateAcademyPage() {
       try {
         await refreshMembership()
       } catch {
-        throw new Error('membership check failed')
+        throw new MembershipCheckError()
       }
       throw err
     }

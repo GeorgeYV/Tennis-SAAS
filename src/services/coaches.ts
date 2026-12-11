@@ -50,14 +50,13 @@ export async function removeCoach(academyId: string, membershipId: string): Prom
   if (!data || data.length === 0) throw new Error('permission denied: coach not removed')
 }
 
-// Pending invitations only: unused and not expired.
+// RLS only returns pending invitations (unused and not expired, checked
+// with the database clock, not the device clock).
 export async function listPendingInvitations(academyId: string): Promise<Invitation[]> {
   const { data, error } = await supabase
     .from('academy_invitations')
     .select(INVITATION_COLUMNS)
     .eq('academy_id', academyId)
-    .is('used_at', null)
-    .gt('expires_at', new Date().toISOString())
     .order('created_at', { ascending: false })
   if (error) throw error
   return (data as InvitationRow[]).map(toInvitation)

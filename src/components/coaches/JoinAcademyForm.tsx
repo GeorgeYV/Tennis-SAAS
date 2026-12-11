@@ -14,8 +14,9 @@ type JoinAcademyFormProps = {
   onSubmit: (values: JoinAcademyValues) => Promise<void>
 }
 
-// 12 letters/digits once dashes and spaces are removed.
-const CODE_LENGTH = 12
+// Codes are 12 characters, digits 0-9 and letters A-F, once dashes and
+// spaces are removed.
+const CODE_PATTERN = /^[0-9A-F]{12}$/
 
 export function JoinAcademyForm({ onSubmit }: JoinAcademyFormProps) {
   const [code, setCode] = useState('')
@@ -31,8 +32,8 @@ export function JoinAcademyForm({ onSubmit }: JoinAcademyFormProps) {
       setError('Escribe tu nombre (al menos 2 caracteres).')
       return
     }
-    if (code.replace(/[^0-9a-z]/gi, '').length !== CODE_LENGTH) {
-      setError('El código tiene 12 letras y números, por ejemplo 1A2B-3C4D-5E6F.')
+    if (!CODE_PATTERN.test(code.replace(/[\s-]/g, '').toUpperCase())) {
+      setError('Revisa el código: tiene 12 caracteres, solo números y letras de la A a la F (por ejemplo 1A2B-3C4D-5E6F).')
       return
     }
     setSubmitting(true)

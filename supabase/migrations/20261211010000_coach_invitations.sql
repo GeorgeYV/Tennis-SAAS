@@ -36,10 +36,15 @@ alter table public.academy_invitations enable row level security;
 
 -- Only owners see, create and revoke (delete) their academy's invitations.
 -- Redeeming goes through accept_invitation(), never through direct access.
-create policy "Owners read their academy invitations"
+-- Owners only see pending codes; expiry is checked with the database clock.
+create policy "Owners read pending invitations"
   on public.academy_invitations for select
   to authenticated
-  using (public.has_academy_role(academy_id, array['owner']::public.academy_role[]));
+  using (
+    used_at is null
+    and expires_at > now()
+    and public.has_academy_role(academy_id, array['owner']::public.academy_role[])
+  );
 
 create policy "Owners create invitations"
   on public.academy_invitations for insert
@@ -108,15 +113,14 @@ begin
     raise exception 'Invalid or expired invitation' using errcode = '22023';
   end if;
 
-  if exists (
-    select 1 from public.memberships m
-    where m.academy_id = v_invitation.academy_id and m.user_id = v_user_id
-  ) then
+  -- "on conflict" also covers two redemptions by the same user at once.
+  insert into public.memberships (academy_id, user_id, role, display_name)
+  values (v_invitation.academy_id, v_user_id, v_invitation.role, v_name)
+  on conflict (academy_id, user_id) do nothing;
+
+  if not found then
     raise exception 'Already a member of this academy' using errcode = '23505';
   end if;
-
-  insert into public.memberships (academy_id, user_id, role, display_name)
-  values (v_invitation.academy_id, v_user_id, v_invitation.role, v_name);
 
   update public.academy_invitations
   set used_by = v_user_id, used_at = now()

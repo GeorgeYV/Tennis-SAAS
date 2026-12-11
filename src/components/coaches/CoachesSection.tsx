@@ -33,14 +33,22 @@ function loadData(academyId: string): Promise<Data> {
 export function CoachesSection({ academyId }: CoachesSectionProps) {
   const [data, setData] = useState<Data | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [loadError, setLoadError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   // Only the newest load may update the screen.
   const latestLoad = useRef(0)
 
+  // Loads the lists; a failure is shown as a "could not load" message.
   const reload = useCallback(async () => {
     const loadId = ++latestLoad.current
-    const result = await loadData(academyId)
-    if (loadId === latestLoad.current) setData(result)
+    try {
+      const result = await loadData(academyId)
+      if (loadId !== latestLoad.current) return
+      setData(result)
+      setLoadError(null)
+    } catch (err) {
+      if (loadId === latestLoad.current) setLoadError(toSpanishError(err))
+    }
   }, [academyId])
 
   useEffect(() => {
@@ -50,21 +58,24 @@ export function CoachesSection({ academyId }: CoachesSectionProps) {
         if (loadId === latestLoad.current) setData(result)
       })
       .catch((err: unknown) => {
-        if (loadId === latestLoad.current) setError(toSpanishError(err))
+        if (loadId === latestLoad.current) setLoadError(toSpanishError(err))
       })
   }, [academyId])
 
+  // Runs a change, then refreshes. A refresh failure is reported apart, so a
+  // change that worked is never shown as failed.
   async function run(action: () => Promise<unknown>) {
     setError(null)
     setBusy(true)
     try {
       await action()
-      await reload()
     } catch (err) {
       setError(toSpanishError(err))
-    } finally {
       setBusy(false)
+      return
     }
+    await reload()
+    setBusy(false)
   }
 
   return (
@@ -82,7 +93,15 @@ export function CoachesSection({ academyId }: CoachesSectionProps) {
             {error}
           </p>
         )}
-        {data === null && !error && <p className="text-muted-foreground">Cargando entrenadores…</p>}
+        {loadError && (
+          <div role="alert" className="flex flex-col gap-3 rounded-md border-2 border-destructive p-3">
+            <p className="font-semibold text-destructive">No se pudo cargar la lista. {loadError}</p>
+            <Button variant="outline" onClick={() => void reload()}>
+              Reintentar
+            </Button>
+          </div>
+        )}
+        {data === null && !loadError && <p className="text-muted-foreground">Cargando entrenadores…</p>}
 
         {data && (
           <>

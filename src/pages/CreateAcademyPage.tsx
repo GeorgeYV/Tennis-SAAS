@@ -19,6 +19,17 @@ export function CreateAcademyPage() {
   const { refreshMembership } = useSession()
   const navigate = useNavigate()
   const [mode, setMode] = useState<Mode>('create')
+  // Locks the mode switch while either form is saving.
+  const [submitting, setSubmitting] = useState(false)
+
+  async function withLock(action: () => Promise<void>) {
+    setSubmitting(true)
+    try {
+      await action()
+    } finally {
+      setSubmitting(false)
+    }
+  }
 
   async function handleCreate({ name, primaryColor, logoFile }: BrandingFormValues) {
     const academy = await createAcademy({ name, primaryColor })
@@ -39,8 +50,15 @@ export function CreateAcademyPage() {
 
   async function handleJoin({ code, displayName }: JoinAcademyValues) {
     await acceptInvitation(code, displayName)
-    await refreshMembership()
-    navigate('/', { replace: true })
+    // The code is now used: never send the user back to the form. If the
+    // refresh fails, a full reload loads the new membership instead.
+    try {
+      await refreshMembership()
+      navigate('/', { replace: true })
+    } catch (err) {
+      console.error('Could not refresh membership after joining', err)
+      window.location.assign('/')
+    }
   }
 
   return (
@@ -59,6 +77,7 @@ export function CreateAcademyPage() {
             <Button
               variant={mode === 'create' ? 'default' : 'outline'}
               aria-pressed={mode === 'create'}
+              disabled={submitting}
               onClick={() => setMode('create')}
             >
               Crear academia
@@ -66,15 +85,16 @@ export function CreateAcademyPage() {
             <Button
               variant={mode === 'join' ? 'default' : 'outline'}
               aria-pressed={mode === 'join'}
+              disabled={submitting}
               onClick={() => setMode('join')}
             >
               Tengo un código
             </Button>
           </div>
           {mode === 'create' ? (
-            <BrandingForm submitLabel="Crear academia" onSubmit={handleCreate} />
+            <BrandingForm submitLabel="Crear academia" onSubmit={(values) => withLock(() => handleCreate(values))} />
           ) : (
-            <JoinAcademyForm onSubmit={handleJoin} />
+            <JoinAcademyForm onSubmit={(values) => withLock(() => handleJoin(values))} />
           )}
           <Button variant="ghost" onClick={() => signOut()}>
             Cerrar sesión

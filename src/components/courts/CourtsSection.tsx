@@ -17,6 +17,8 @@ type CourtsSectionProps = {
 export function CourtsSection({ academyId }: CourtsSectionProps) {
   const [courts, setCourts] = useState<Court[] | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
+  // True when a refresh failed after a change: the list may be outdated.
+  const [stale, setStale] = useState(false)
 
   // Each load gets a number; only the newest one may update the list, so a
   // slow, older response can never overwrite newer data.
@@ -28,12 +30,13 @@ export function CourtsSection({ academyId }: CourtsSectionProps) {
       const rows = await listCourts(academyId)
       if (loadId !== latestLoad.current) return
       setCourts(rows)
+      setStale(false)
       setLoadError(null)
     } catch (err) {
       if (loadId !== latestLoad.current) return
-      // The change was saved but the list could not be refreshed: hide the
-      // outdated list so nobody acts on old data, and offer a retry.
-      setCourts(null)
+      // The change was saved but the list could not be refreshed. Keep the
+      // list (and any open edit forms) but lock its buttons until a retry.
+      setStale(true)
       setLoadError(toSpanishError(err))
     }
   }, [academyId])
@@ -90,6 +93,7 @@ export function CourtsSection({ academyId }: CourtsSectionProps) {
                 court={court}
                 onUpdate={handleUpdate}
                 onToggleActive={handleToggleActive}
+                locked={stale}
               />
             ))}
           </ul>

@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { formatInvitationCode, type Invitation } from '@/services/coaches'
 
-import { ConfirmButton } from './ConfirmButton'
+import { ConfirmButton } from '@/components/common/ConfirmButton'
 
 type InvitationItemProps = {
   invitation: Invitation

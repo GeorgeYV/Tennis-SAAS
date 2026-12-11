@@ -49,7 +49,20 @@ export function CreateAcademyPage() {
   }
 
   async function handleJoin({ code, displayName }: JoinAcademyValues) {
-    await acceptInvitation(code, displayName)
+    try {
+      await acceptInvitation(code, displayName)
+    } catch (err) {
+      // The server may have saved the join even if the answer was lost.
+      // Reload the membership: if it exists, the route guard moves the user
+      // into the app. If even that fails, ask for a page reload instead of
+      // letting them retry a code that may already be used.
+      try {
+        await refreshMembership()
+      } catch {
+        throw new Error('membership check failed')
+      }
+      throw err
+    }
     // The code is now used: never send the user back to the form. If the
     // refresh fails, a full reload loads the new membership instead.
     try {

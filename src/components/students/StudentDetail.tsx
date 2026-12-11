@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { useSession } from '@/app/useSession'
 import { ConfirmButton } from '@/components/common/ConfirmButton'
@@ -25,15 +25,21 @@ export function StudentDetail({ studentId }: { studentId: string }) {
   const [actionError, setActionError] = useState<string | null>(null)
   const [editing, setEditing] = useState(false)
   const [busy, setBusy] = useState(false)
+  // Only the newest request may update the screen.
+  const requestId = useRef(0)
 
   // Reloads after a change. If the student is already on screen, a failure
   // is shown inline so the page (and any message about the change) stays.
   const load = useCallback(async () => {
+    const id = ++requestId.current
     try {
-      setStudent(await getStudent(academyId, studentId))
+      const row = await getStudent(academyId, studentId)
+      if (id !== requestId.current) return
+      setStudent(row)
       setLoadError(null)
       setReloadError(null)
     } catch (err) {
+      if (id !== requestId.current) return
       if (student) setReloadError(toSpanishError(err))
       else setLoadError(toSpanishError(err))
     }
@@ -41,12 +47,14 @@ export function StudentDetail({ studentId }: { studentId: string }) {
 
   useEffect(() => {
     let cancelled = false
+    const id = ++requestId.current
+    const isCurrent = () => !cancelled && id === requestId.current
     getStudent(academyId, studentId)
       .then((row) => {
-        if (!cancelled) setStudent(row)
+        if (isCurrent()) setStudent(row)
       })
       .catch((err: unknown) => {
-        if (!cancelled) setLoadError(toSpanishError(err))
+        if (isCurrent()) setLoadError(toSpanishError(err))
       })
     return () => {
       cancelled = true

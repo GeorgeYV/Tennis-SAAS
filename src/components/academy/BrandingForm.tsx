@@ -62,6 +62,7 @@ export function BrandingForm({
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
+    if (needsReload) return
     setError(null)
     setSaved(false)
     if (name.trim().length < 2) {

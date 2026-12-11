@@ -29,6 +29,7 @@ export function JoinAcademyForm({ onSubmit }: JoinAcademyFormProps) {
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
+    if (needsReload) return
     setError(null)
     const name = displayName.trim()
     if (name.length < 2) {

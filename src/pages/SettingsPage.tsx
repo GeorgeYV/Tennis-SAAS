@@ -51,7 +51,7 @@ export function SettingsPage() {
           </Card>
         )}
 
-        {role === 'owner' && <CourtsSection academyId={academy.id} />}
+        {role === 'owner' && <CourtsSection key={academy.id} academyId={academy.id} />}
 
         <Card>
           <CardHeader>

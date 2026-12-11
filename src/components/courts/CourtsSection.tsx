@@ -12,6 +12,7 @@ type CourtsSectionProps = {
 }
 
 // Owner-only section in Settings to manage the academy's courts.
+// Render with key={academyId} so switching academy starts from a clean state.
 export function CourtsSection({ academyId }: CourtsSectionProps) {
   const [courts, setCourts] = useState<Court[] | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -46,12 +47,12 @@ export function CourtsSection({ academyId }: CourtsSectionProps) {
   }
 
   async function handleUpdate(courtId: string, values: CourtInput) {
-    await updateCourt(courtId, values)
+    await updateCourt(academyId, courtId, values)
     await reload()
   }
 
   async function handleToggleActive(courtId: string, isActive: boolean) {
-    await setCourtActive(courtId, isActive)
+    await setCourtActive(academyId, courtId, isActive)
     await reload()
   }
 

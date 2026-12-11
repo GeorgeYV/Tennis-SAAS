@@ -80,8 +80,12 @@ export async function listStudents(academyId: string): Promise<Student[]> {
     )
 }
 
-// Returns null when the student does not exist or is not visible to the user.
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+// Returns null when the student does not exist, is not visible to the user,
+// or the id is not even a valid uuid (e.g. a mistyped URL).
 export async function getStudent(academyId: string, studentId: string): Promise<Student | null> {
+  if (!UUID_PATTERN.test(studentId)) return null
   const { data, error } = await supabase
     .from('students')
     .select(STUDENT_COLUMNS)

@@ -19,6 +19,13 @@ export function ageFromBirthDate(birthDate: string | null, today = new Date()): 
   return age >= 0 ? age : null
 }
 
+// Today's date as YYYY-MM-DD in the device's local time zone.
+export function todayIsoDate(today = new Date()): string {
+  const month = String(today.getMonth() + 1).padStart(2, '0')
+  const day = String(today.getDate()).padStart(2, '0')
+  return `${today.getFullYear()}-${month}-${day}`
+}
+
 // Lowercase without accents, for search ("José" matches "jose").
 export function normalizeForSearch(text: string): string {
   return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()

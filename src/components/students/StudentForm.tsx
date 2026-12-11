@@ -7,7 +7,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { toSpanishError } from '@/lib/errorMessage'
 import type { DominantHand, StudentInput } from '@/services/students'
 
-import { HAND_LABELS } from './studentFormat'
+import { HAND_LABELS, todayIsoDate } from './studentFormat'
 
 type StudentFormProps = {
   initial?: StudentInput
@@ -54,7 +54,8 @@ export function StudentForm({ initial, submitLabel, onSubmit, onCancel }: Studen
 
   function validate(): string | null {
     if (fields.firstName.trim() === '' || fields.lastName.trim() === '') return 'Escribe el nombre y el apellido.'
-    if (fields.birthDate && (fields.birthDate <= '1900-01-01' || new Date(fields.birthDate) > new Date())) {
+    // ISO dates compare correctly as strings; "today" uses the local date.
+    if (fields.birthDate && (fields.birthDate <= '1900-01-01' || fields.birthDate > todayIsoDate())) {
       return 'Revisa la fecha de nacimiento.'
     }
     const email = fields.guardianEmail.trim()
@@ -97,7 +98,7 @@ export function StudentForm({ initial, submitLabel, onSubmit, onCancel }: Studen
       <fieldset disabled={submitting} className="flex flex-col gap-5">
         <TextField id="student-first-name" label="Nombre" value={fields.firstName} onChange={set('firstName')} maxLength={60} autoComplete="off" />
         <TextField id="student-last-name" label="Apellidos" value={fields.lastName} onChange={set('lastName')} maxLength={60} autoComplete="off" />
-        <TextField id="student-birth-date" label="Fecha de nacimiento (opcional)" type="date" value={fields.birthDate} onChange={set('birthDate')} />
+        <TextField id="student-birth-date" label="Fecha de nacimiento (opcional)" type="date" value={fields.birthDate} onChange={set('birthDate')} min="1900-01-02" max={todayIsoDate()} />
 
         <div className="flex flex-col gap-2">
           <span className="text-base font-semibold">Mano hábil</span>

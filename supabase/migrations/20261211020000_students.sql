@@ -23,10 +23,7 @@ create table public.students (
   ),
   notes text check (notes is null or char_length(notes) <= 1000),
   is_active boolean not null default true,
-  created_at timestamptz not null default now(),
-  -- Lets later tables (groups, attendance) reference (academy_id, id) so a
-  -- row can never point at a student from another academy.
-  unique (academy_id, id)
+  created_at timestamptz not null default now()
 );
 
 create index students_academy_id_idx on public.students (academy_id);
@@ -50,7 +47,8 @@ create policy "Staff update students"
   with check (public.has_academy_role(academy_id, array['owner', 'coach']::public.academy_role[]));
 
 -- Only owners may deactivate or reactivate a student. RLS cannot compare old
--- and new values, so a trigger enforces it.
+-- and new values, so a trigger enforces it. It applies to app users only
+-- (role "authenticated"); admins in the SQL editor are not blocked.
 create function public.students_guard_is_active()
 returns trigger
 language plpgsql
@@ -58,6 +56,7 @@ set search_path = ''
 as $$
 begin
   if new.is_active is distinct from old.is_active
+     and current_user = 'authenticated'
      and not public.has_academy_role(old.academy_id, array['owner']::public.academy_role[]) then
     raise exception 'Only owners can change student status' using errcode = '42501';
   end if;

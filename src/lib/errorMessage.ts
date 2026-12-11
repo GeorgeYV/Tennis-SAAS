@@ -16,6 +16,10 @@ export function toSpanishError(error: unknown): string {
     return 'No pudimos confirmar si se guardó. Recarga la página antes de volver a intentarlo.'
   if (message.includes('Invalid display name')) return 'Escribe tu nombre (al menos 2 caracteres).'
   if (message.includes('Only owners can change student status')) return 'Solo el director puede dar de baja o reactivar alumnos.'
+  if (message.includes('groups_academy_name_idx')) return 'Ya existe un grupo con ese nombre.'
+  if (message.includes('group_schedules_group_id_weekday_start_time_key')) return 'Ese horario ya está en el grupo.'
+  if (message.includes('Group coach must be academy staff')) return 'El entrenador elegido ya no está en la academia.'
+  if (message.includes('Only owners can change group status')) return 'Solo el director puede archivar o reactivar grupos.'
   if (message.includes('row-level security')) return `Sin permiso para este cambio. (Detalle: ${message})`
   if (message.includes('permission denied')) return `Sin permiso en la base de datos. (Detalle: ${message})`
   // Show the original text so problems can be diagnosed.

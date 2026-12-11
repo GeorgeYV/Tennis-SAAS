@@ -3,7 +3,10 @@ import { createBrowserRouter } from 'react-router'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { RequireAuth } from '@/components/layout/RequireAuth'
 import { CreateAcademyPage } from '@/pages/CreateAcademyPage'
+import { GroupDetailPage } from '@/pages/GroupDetailPage'
+import { GroupsPage } from '@/pages/GroupsPage'
 import { LoginPage } from '@/pages/LoginPage'
+import { NewGroupPage } from '@/pages/NewGroupPage'
 import { NewStudentPage } from '@/pages/NewStudentPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { SettingsPage } from '@/pages/SettingsPage'
@@ -34,6 +37,9 @@ export const router = createBrowserRouter([
       { path: 'alumnos', element: <StudentsPage /> },
       { path: 'alumnos/nuevo', element: <NewStudentPage /> },
       { path: 'alumnos/:studentId', element: <StudentDetailPage /> },
+      { path: 'alumnos/grupos', element: <GroupsPage /> },
+      { path: 'alumnos/grupos/nuevo', element: <NewGroupPage /> },
+      { path: 'alumnos/grupos/:groupId', element: <GroupDetailPage /> },
       { path: 'entrenamientos', element: <TrainingsPage /> },
       { path: 'ajustes', element: <SettingsPage /> },
       { path: '*', element: <NotFoundPage /> },

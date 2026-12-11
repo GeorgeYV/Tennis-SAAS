@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { toSpanishError } from '@/lib/errorMessage'
 import { createCourt, listCourts, setCourtActive, updateCourt, type Court, type CourtInput } from '@/services/courts'
@@ -30,6 +31,9 @@ export function CourtsSection({ academyId }: CourtsSectionProps) {
       setLoadError(null)
     } catch (err) {
       if (loadId !== latestLoad.current) return
+      // The change was saved but the list could not be refreshed: hide the
+      // outdated list so nobody acts on old data, and offer a retry.
+      setCourts(null)
       setLoadError(toSpanishError(err))
     }
   }, [academyId])
@@ -69,9 +73,12 @@ export function CourtsSection({ academyId }: CourtsSectionProps) {
       </CardHeader>
       <CardContent className="flex flex-col gap-5">
         {loadError && (
-          <p role="alert" className="rounded-md border-2 border-destructive p-3 font-semibold text-destructive">
-            {loadError}
-          </p>
+          <div role="alert" className="flex flex-col gap-3 rounded-md border-2 border-destructive p-3">
+            <p className="font-semibold text-destructive">No se pudo cargar la lista de canchas. {loadError}</p>
+            <Button variant="outline" onClick={() => void reload()}>
+              Reintentar
+            </Button>
+          </div>
         )}
         {courts === null && !loadError && <p className="text-muted-foreground">Cargando canchas…</p>}
         {courts?.length === 0 && <p className="text-muted-foreground">Todavía no hay canchas. Añade la primera.</p>}

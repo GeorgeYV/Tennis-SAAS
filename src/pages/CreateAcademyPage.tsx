@@ -1,16 +1,24 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router'
 
 import { useSession } from '@/app/useSession'
 import { BrandingForm, type BrandingFormValues } from '@/components/academy/BrandingForm'
+import { JoinAcademyForm, type JoinAcademyValues } from '@/components/coaches/JoinAcademyForm'
 import { AuthLayout } from '@/components/layout/AuthLayout'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { createAcademy, uploadAcademyLogo } from '@/services/academies'
 import { signOut } from '@/services/auth'
+import { acceptInvitation } from '@/services/coaches'
 
+type Mode = 'create' | 'join'
+
+// Onboarding for signed-in users without an academy: create one (owner)
+// or join one with an invitation code (coach).
 export function CreateAcademyPage() {
   const { refreshMembership } = useSession()
   const navigate = useNavigate()
+  const [mode, setMode] = useState<Mode>('create')
 
   async function handleCreate({ name, primaryColor, logoFile }: BrandingFormValues) {
     const academy = await createAcademy({ name, primaryColor })
@@ -29,15 +37,45 @@ export function CreateAcademyPage() {
     navigate(logoFailed ? '/ajustes' : '/', { replace: true, state: { logoFailed } })
   }
 
+  async function handleJoin({ code, displayName }: JoinAcademyValues) {
+    await acceptInvitation(code, displayName)
+    await refreshMembership()
+    navigate('/', { replace: true })
+  }
+
   return (
     <AuthLayout>
       <Card>
         <CardHeader>
-          <CardTitle className="text-2xl">Crear nueva academia</CardTitle>
-          <CardDescription>Serás el director (owner) de esta academia. Podrás cambiar estos datos en Ajustes.</CardDescription>
+          <CardTitle className="text-2xl">{mode === 'create' ? 'Crear nueva academia' : 'Unirme a una academia'}</CardTitle>
+          <CardDescription>
+            {mode === 'create'
+              ? 'Serás el director (owner) de esta academia. Podrás cambiar estos datos en Ajustes.'
+              : 'Escribe el código que te dio el director de la academia.'}
+          </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
-          <BrandingForm submitLabel="Crear academia" onSubmit={handleCreate} />
+          <div className="grid grid-cols-2 gap-2">
+            <Button
+              variant={mode === 'create' ? 'default' : 'outline'}
+              aria-pressed={mode === 'create'}
+              onClick={() => setMode('create')}
+            >
+              Crear academia
+            </Button>
+            <Button
+              variant={mode === 'join' ? 'default' : 'outline'}
+              aria-pressed={mode === 'join'}
+              onClick={() => setMode('join')}
+            >
+              Tengo un código
+            </Button>
+          </div>
+          {mode === 'create' ? (
+            <BrandingForm submitLabel="Crear academia" onSubmit={handleCreate} />
+          ) : (
+            <JoinAcademyForm onSubmit={handleJoin} />
+          )}
           <Button variant="ghost" onClick={() => signOut()}>
             Cerrar sesión
           </Button>

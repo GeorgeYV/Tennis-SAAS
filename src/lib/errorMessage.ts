@@ -9,6 +9,9 @@ export function toSpanishError(error: unknown): string {
   if (message.includes('exceeded the maximum allowed size')) return 'La imagen es demasiado grande (máximo 2 MB).'
   if (message.includes('mime type')) return 'Formato no permitido. Usa PNG, JPG o WebP.'
   if (message.includes('courts_academy_name_idx')) return 'Ya existe una cancha con ese nombre.'
+  if (message.includes('Invalid or expired invitation')) return 'El código no es válido, ya se usó o caducó. Pide uno nuevo al director.'
+  if (message.includes('Already a member')) return 'Ya perteneces a esa academia.'
+  if (message.includes('Invalid display name')) return 'Escribe tu nombre (al menos 2 caracteres).'
   if (message.includes('row-level security')) return `Sin permiso para este cambio. (Detalle: ${message})`
   if (message.includes('permission denied')) return `Sin permiso en la base de datos. (Detalle: ${message})`
   // Show the original text so problems can be diagnosed.

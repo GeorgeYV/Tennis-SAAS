@@ -2,6 +2,7 @@ import { useLocation } from 'react-router'
 
 import { useSession } from '@/app/useSession'
 import { BrandingForm, type BrandingFormValues } from '@/components/academy/BrandingForm'
+import { CoachesSection } from '@/components/coaches/CoachesSection'
 import { CourtsSection } from '@/components/courts/CourtsSection'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Button } from '@/components/ui/button'
@@ -52,6 +53,8 @@ export function SettingsPage() {
         )}
 
         {role === 'owner' && <CourtsSection key={academy.id} academyId={academy.id} />}
+
+        {role === 'owner' && <CoachesSection key={academy.id} academyId={academy.id} />}
 
         <Card>
           <CardHeader>

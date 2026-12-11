@@ -1,6 +1,6 @@
 import type { Coach } from '@/services/coaches'
 
-import { ConfirmButton } from './ConfirmButton'
+import { ConfirmButton } from '@/components/common/ConfirmButton'
 
 type CoachItemProps = {
   coach: Coach

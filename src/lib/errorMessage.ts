@@ -15,6 +15,7 @@ export function toSpanishError(error: unknown): string {
   if (message.includes('membership check failed'))
     return 'No pudimos confirmar si se guardó. Recarga la página antes de volver a intentarlo.'
   if (message.includes('Invalid display name')) return 'Escribe tu nombre (al menos 2 caracteres).'
+  if (message.includes('Only owners can change student status')) return 'Solo el director puede dar de baja o reactivar alumnos.'
   if (message.includes('row-level security')) return `Sin permiso para este cambio. (Detalle: ${message})`
   if (message.includes('permission denied')) return `Sin permiso en la base de datos. (Detalle: ${message})`
   // Show the original text so problems can be diagnosed.

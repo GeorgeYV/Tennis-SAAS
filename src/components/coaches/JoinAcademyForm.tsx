@@ -5,7 +5,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { toSpanishError } from '@/lib/errorMessage'
 
-import { MembershipCheckError } from './membershipCheckError'
+import { MembershipCheckError } from '@/lib/membershipCheckError'
 
 export type JoinAcademyValues = {
   code: string

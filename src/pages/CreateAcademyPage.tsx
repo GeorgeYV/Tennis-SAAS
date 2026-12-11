@@ -1,14 +1,12 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
 
-import { useSession } from '@/app/useSession'
-import { BrandingForm, type BrandingFormValues } from '@/components/academy/BrandingForm'
+import { BrandingForm } from '@/components/academy/BrandingForm'
+import { useCreateAcademy } from '@/components/academy/useCreateAcademy'
 import { JoinAcademyForm } from '@/components/coaches/JoinAcademyForm'
 import { useJoinAcademy } from '@/components/coaches/useJoinAcademy'
 import { AuthLayout } from '@/components/layout/AuthLayout'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { createAcademy, uploadAcademyLogo } from '@/services/academies'
 import { signOut } from '@/services/auth'
 
 type Mode = 'create' | 'join'
@@ -16,9 +14,8 @@ type Mode = 'create' | 'join'
 // Onboarding for signed-in users without an academy: create one (owner)
 // or join one with an invitation code (coach).
 export function CreateAcademyPage() {
-  const { refreshMembership } = useSession()
-  const navigate = useNavigate()
   const [mode, setMode] = useState<Mode>('create')
+  const createAcademy = useCreateAcademy()
   const joinAcademy = useJoinAcademy()
   // Locks the mode switch while either form is saving.
   const [submitting, setSubmitting] = useState(false)
@@ -30,23 +27,6 @@ export function CreateAcademyPage() {
     } finally {
       setSubmitting(false)
     }
-  }
-
-  async function handleCreate({ name, primaryColor, logoFile }: BrandingFormValues) {
-    const academy = await createAcademy({ name, primaryColor })
-    let logoFailed = false
-    if (logoFile) {
-      // The academy already exists: a logo failure must not block onboarding
-      // (retrying here would create a second academy).
-      try {
-        await uploadAcademyLogo(academy, logoFile)
-      } catch (err) {
-        console.error('Logo upload failed', err)
-        logoFailed = true
-      }
-    }
-    await refreshMembership()
-    navigate(logoFailed ? '/ajustes' : '/', { replace: true, state: { logoFailed } })
   }
 
   return (
@@ -80,7 +60,7 @@ export function CreateAcademyPage() {
             </Button>
           </div>
           {mode === 'create' ? (
-            <BrandingForm submitLabel="Crear academia" onSubmit={(values) => withLock(() => handleCreate(values))} />
+            <BrandingForm submitLabel="Crear academia" onSubmit={(values) => withLock(() => createAcademy(values))} />
           ) : (
             <JoinAcademyForm onSubmit={(values) => withLock(() => joinAcademy(values))} />
           )}

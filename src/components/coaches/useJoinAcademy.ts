@@ -5,7 +5,7 @@ import { useSession } from '@/app/useSession'
 import { acceptInvitation } from '@/services/coaches'
 
 import type { JoinAcademyValues } from './JoinAcademyForm'
-import { MembershipCheckError } from './membershipCheckError'
+import { MembershipCheckError } from '@/lib/membershipCheckError'
 
 // Redeems an invitation code and opens the academy.
 // If the answer is lost, the server may still have saved the join: reload

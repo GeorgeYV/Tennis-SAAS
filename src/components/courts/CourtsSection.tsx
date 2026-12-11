@@ -53,19 +53,26 @@ export function CourtsSection({ academyId }: CourtsSectionProps) {
       })
   }, [academyId])
 
+  // Always refresh after a write, even if it failed: the server may have
+  // saved it before the connection dropped, so the list must be reconciled.
+  async function writeThenReload(write: () => Promise<unknown>) {
+    try {
+      await write()
+    } finally {
+      await reload()
+    }
+  }
+
   async function handleCreate(values: CourtInput) {
-    await createCourt(academyId, values)
-    await reload()
+    await writeThenReload(() => createCourt(academyId, values))
   }
 
   async function handleUpdate(courtId: string, values: CourtInput) {
-    await updateCourt(academyId, courtId, values)
-    await reload()
+    await writeThenReload(() => updateCourt(academyId, courtId, values))
   }
 
   async function handleToggleActive(courtId: string, isActive: boolean) {
-    await setCourtActive(academyId, courtId, isActive)
-    await reload()
+    await writeThenReload(() => setCourtActive(academyId, courtId, isActive))
   }
 
   return (

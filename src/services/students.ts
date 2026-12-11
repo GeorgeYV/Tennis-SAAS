@@ -96,14 +96,21 @@ export async function getStudent(academyId: string, studentId: string): Promise<
   return data ? toStudent(data as StudentRow) : null
 }
 
-export async function createStudent(academyId: string, input: StudentInput): Promise<Student> {
+// The caller picks the id once per form and reuses it on every retry. If an
+// earlier attempt was stored but its answer was lost, the retry hits the
+// primary key and we return the stored student instead of a duplicate.
+export async function createStudent(academyId: string, studentId: string, input: StudentInput): Promise<Student> {
   const { data, error } = await supabase
     .from('students')
-    .insert({ academy_id: academyId, ...toRow(input) })
+    .insert({ id: studentId, academy_id: academyId, ...toRow(input) })
     .select(STUDENT_COLUMNS)
     .single()
-  if (error) throw error
-  return toStudent(data as StudentRow)
+  if (!error) return toStudent(data as StudentRow)
+  if (error.code === '23505' && error.message.includes('students_pkey')) {
+    const existing = await getStudent(academyId, studentId)
+    if (existing) return existing
+  }
+  throw error
 }
 
 export async function updateStudent(academyId: string, studentId: string, input: StudentInput): Promise<void> {

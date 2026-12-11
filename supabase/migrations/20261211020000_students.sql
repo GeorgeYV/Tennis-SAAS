@@ -70,10 +70,11 @@ create trigger students_guard_is_active
 
 -- Explicit privileges (this Supabase project does not grant them by default).
 -- academy_id cannot change after insert; there is no delete.
+-- The client may send its own id so a retried create cannot make a duplicate.
 revoke all on public.students from anon, authenticated;
 grant select on public.students to authenticated;
 grant insert (
-  academy_id, first_name, last_name, birth_date, dominant_hand, level,
+  id, academy_id, first_name, last_name, birth_date, dominant_hand, level,
   guardian_name, guardian_phone, guardian_email, notes
 ) on public.students to authenticated;
 grant update (

@@ -80,20 +80,32 @@ export function GroupDetail({ groupId }: { groupId: string }) {
 
   // Runs a change and always reloads: the server may have stored it even if
   // the answer was lost. Returns an error message for the section to show.
-  const run = useCallback(
-    async (action: () => Promise<void>): Promise<string | null> => {
+  // A ref blocks a second tap before the buttons re-render as disabled.
+  const inFlight = useRef(false)
+  const runRaw = useCallback(
+    async (action: () => Promise<void>): Promise<unknown> => {
+      if (inFlight.current) return null
+      inFlight.current = true
       setBusy(true)
-      let problem: string | null = null
+      let failure: unknown = null
       try {
         await action()
       } catch (err) {
-        problem = toSpanishError(err)
+        failure = err
       }
       await load()
+      inFlight.current = false
       setBusy(false)
-      return problem
+      return failure
     },
     [load],
+  )
+  const run = useCallback(
+    async (action: () => Promise<void>): Promise<string | null> => {
+      const failure = await runRaw(action)
+      return failure ? toSpanishError(failure) : null
+    },
+    [runRaw],
   )
 
   if (loadError || optionsError) {
@@ -118,16 +130,17 @@ export function GroupDetail({ groupId }: { groupId: string }) {
   const { group, students } = data
   // While a reload is failing the screen may be out of date, so changes wait.
   const locked = busy || reloadError !== null
-  const coachName = findCoachName(options.coaches, group.coachMembershipId)
+  const coachName =
+    findCoachName(options.coaches, group.coachMembershipId) ?? (group.coachMembershipId ? 'Entrenador actual' : null)
   const courtName = findCourtName(options.courts, group.courtId)
 
+  // The form shows the error itself, so it gets the original one.
   async function handleSave(values: GroupInput) {
-    try {
+    const failure = await runRaw(async () => {
       await updateGroup(academyId, groupId, values)
       setEditing(false)
-    } finally {
-      await load()
-    }
+    })
+    if (failure) throw failure
   }
 
   async function handleToggleActive(isActive: boolean) {
@@ -153,6 +166,7 @@ export function GroupDetail({ groupId }: { groupId: string }) {
               <GroupForm
                 initial={group}
                 options={options}
+                locked={locked}
                 submitLabel="Guardar cambios"
                 onSubmit={handleSave}
                 onCancel={() => setEditing(false)}

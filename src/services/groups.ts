@@ -118,8 +118,12 @@ export async function createGroup(academyId: string, groupId: string, input: Gro
     .single()
   if (!error) return toGroup(data as GroupRow)
   if (error.code === '23505' && error.message.includes('groups_pkey')) {
+    // Stored by an earlier attempt: apply what the form holds now.
     const existing = await getGroup(academyId, groupId)
-    if (existing) return existing
+    if (existing) {
+      await updateGroup(academyId, groupId, input)
+      return { ...existing, ...input }
+    }
   }
   throw error
 }
@@ -160,15 +164,15 @@ export async function addSchedule(
   if (error) throw error
 }
 
+// Removing something already gone is not an error; the reload that follows
+// shows the real state.
 export async function removeSchedule(academyId: string, scheduleId: string): Promise<void> {
-  const { data, error } = await supabase
+  const { error } = await supabase
     .from('group_schedules')
     .delete()
     .eq('academy_id', academyId)
     .eq('id', scheduleId)
-    .select('id')
   if (error) throw error
-  if (!data || data.length === 0) throw new Error('permission denied: schedule not removed')
 }
 
 // Adding a student who is already in the group is not an error.
@@ -180,13 +184,11 @@ export async function addGroupStudent(academyId: string, groupId: string, studen
 }
 
 export async function removeGroupStudent(academyId: string, groupId: string, studentId: string): Promise<void> {
-  const { data, error } = await supabase
+  const { error } = await supabase
     .from('group_students')
     .delete()
     .eq('academy_id', academyId)
     .eq('group_id', groupId)
     .eq('student_id', studentId)
-    .select('student_id')
   if (error) throw error
-  if (!data || data.length === 0) throw new Error('permission denied: student not removed from group')
 }

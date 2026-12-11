@@ -29,5 +29,9 @@ export function useGroupOptions(academyId: string | undefined) {
     }
   }, [academyId, attempt])
 
-  return { options, error, retry: () => setAttempt((n) => n + 1) }
+  const retry = () => {
+    setError(null)
+    setAttempt((n) => n + 1)
+  }
+  return { options, error, retry }
 }

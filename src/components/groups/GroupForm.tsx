@@ -13,12 +13,13 @@ import type { GroupOptions } from './useGroupOptions'
 type GroupFormProps = {
   initial?: GroupInput
   options: GroupOptions
+  locked?: boolean
   submitLabel: string
   onSubmit: (values: GroupInput) => Promise<void>
   onCancel?: () => void
 }
 
-export function GroupForm({ initial, options, submitLabel, onSubmit, onCancel }: GroupFormProps) {
+export function GroupForm({ initial, options, locked = false, submitLabel, onSubmit, onCancel }: GroupFormProps) {
   const [name, setName] = useState(initial?.name ?? '')
   const [coachId, setCoachId] = useState(initial?.coachMembershipId ?? '')
   const [courtId, setCourtId] = useState(initial?.courtId ?? '')
@@ -27,6 +28,8 @@ export function GroupForm({ initial, options, submitLabel, onSubmit, onCancel }:
 
   // Inactive courts are offered only if the group already uses one.
   const courts = options.courts.filter((c) => c.isActive || c.id === initial?.courtId)
+  // A coach who joined after the options loaded still shows as selected.
+  const unknownCoach = coachId !== '' && !options.coaches.some((c) => c.membershipId === coachId)
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
@@ -63,6 +66,7 @@ export function GroupForm({ initial, options, submitLabel, onSubmit, onCancel }:
           <Label htmlFor="group-coach">Entrenador (opcional)</Label>
           <NativeSelect id="group-coach" value={coachId} onChange={(e) => setCoachId(e.target.value)}>
             <option value="">Sin asignar</option>
+            {unknownCoach && <option value={coachId}>Entrenador actual</option>}
             {options.coaches.map((coach) => (
               <option key={coach.membershipId} value={coach.membershipId}>
                 {coachLabel(coach)}
@@ -90,7 +94,7 @@ export function GroupForm({ initial, options, submitLabel, onSubmit, onCancel }:
         </p>
       )}
       <div className="flex gap-2">
-        <Button type="submit" size="lg" className="flex-1" disabled={submitting}>
+        <Button type="submit" size="lg" className="flex-1" disabled={submitting || locked}>
           {submitting ? 'Guardando…' : submitLabel}
         </Button>
         {onCancel && (

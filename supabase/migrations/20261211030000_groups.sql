@@ -24,7 +24,8 @@ create table public.groups (
   foreign key (academy_id, court_id) references public.courts (academy_id, id)
 );
 
-create unique index groups_academy_name_idx on public.groups (academy_id, lower(btrim(name)));
+-- Archived groups free their name, so a new season can reuse it.
+create unique index groups_academy_name_idx on public.groups (academy_id, lower(btrim(name))) where is_active;
 
 create table public.group_schedules (
   id uuid primary key default gen_random_uuid(),

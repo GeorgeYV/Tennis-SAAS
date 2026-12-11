@@ -35,6 +35,10 @@ export function GroupSchedules({ schedules, locked, onAdd, onRemove }: GroupSche
       setError('La hora de fin debe ser posterior a la de inicio.')
       return
     }
+    if (schedules.some((s) => s.weekday === weekday && s.startTime < endTime && startTime < s.endTime)) {
+      setError('Ese horario se cruza con otro del mismo día.')
+      return
+    }
     const problem = await onAdd({ weekday, startTime, endTime })
     if (problem) setError(problem)
     else {

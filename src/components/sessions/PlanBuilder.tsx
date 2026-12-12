@@ -27,10 +27,13 @@ export function PlanBuilder({ session, drills, onSaved }: PlanBuilderProps) {
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
+  // After a failed save we cannot know what the database holds, so saving
+  // stays available even if the draft matches the last confirmed plan.
+  const [uncertain, setUncertain] = useState(false)
 
   const length = minutesBetween(session.startTime, session.endTime)
   const planned = draftMinutes(draft)
-  const unsaved = !sameBlocks(draft, session.blocks)
+  const unsaved = uncertain || !sameBlocks(draft, session.blocks)
 
   function addBlock(block: Omit<DraftBlock, 'key'>, message: string) {
     if (draft.length >= MAX_BLOCKS) {
@@ -64,9 +67,11 @@ export function PlanBuilder({ session, drills, onSaved }: PlanBuilderProps) {
     setSaving(true)
     try {
       await saveSessionBlocks(session.id, blocks)
+      setUncertain(false)
       onSaved(blocks)
       setNotice('Plan guardado.')
     } catch (err) {
+      setUncertain(true)
       setError(toSpanishError(err))
     } finally {
       setSaving(false)

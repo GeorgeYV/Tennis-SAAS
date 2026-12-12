@@ -45,7 +45,9 @@ export function SessionForm({ options, initial, submitLabel, onSubmit, onCancel 
     setGroupId(id)
     const next: Group | undefined = options.groups.find((g) => g.id === id)
     if (!next) return
-    setCourtId(next.courtId ?? '')
+    // A court deactivated after it was given to the group is not offered.
+    const court = options.courts.find((c) => c.id === next.courtId)
+    setCourtId(court?.isActive ? court.id : '')
     setCoachId(next.coachMembershipId ?? '')
     const slot = date ? next.schedules.find((s) => s.weekday === weekdayOf(date)) : undefined
     if (slot) {

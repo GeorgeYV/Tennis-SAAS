@@ -138,9 +138,17 @@ export async function updateSession(academyId: string, sessionId: string, input:
   if (!data || data.length === 0) throw new Error('permission denied: session not updated')
 }
 
+// RLS silently skips rows the user may not delete, so an empty result is an
+// error (it is also one if someone else deleted the session first).
 export async function deleteSession(academyId: string, sessionId: string): Promise<void> {
-  const { error } = await supabase.from('training_sessions').delete().eq('academy_id', academyId).eq('id', sessionId)
+  const { data, error } = await supabase
+    .from('training_sessions')
+    .delete()
+    .eq('academy_id', academyId)
+    .eq('id', sessionId)
+    .select('id')
   if (error) throw error
+  if (!data || data.length === 0) throw new Error('permission denied: session not deleted')
 }
 
 // Replaces the whole plan in one database transaction, in the given order.

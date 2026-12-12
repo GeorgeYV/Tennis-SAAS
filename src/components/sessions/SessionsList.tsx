@@ -18,7 +18,7 @@ type When = 'upcoming' | 'past'
 export function SessionsList() {
   const { membership } = useSession()
   const academyId = membership?.academy.id
-  const { options } = useSessionOptions(academyId)
+  const { options, error: optionsError, retry: retryOptions } = useSessionOptions(academyId)
   const [when, setWhen] = useState<When>('upcoming')
   const [sessions, setSessions] = useState<TrainingSession[] | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -65,6 +65,7 @@ export function SessionsList() {
         </Button>
       </div>
 
+      {optionsError && <LoadError message={`No se pudieron cargar los grupos. ${optionsError}`} onRetry={retryOptions} />}
       {error && <LoadError message={error} onRetry={() => setAttempt((n) => n + 1)} />}
       {sessions === null && !error && <p className="text-muted-foreground">Cargando sesiones…</p>}
       {sessions?.length === 0 && (

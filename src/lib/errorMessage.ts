@@ -23,6 +23,8 @@ export function toSpanishError(error: unknown): string {
   if (message.includes('Court is not active')) return 'Esa cancha está desactivada. Elige otra.'
   if (message.includes('Student is not active')) return 'Ese alumno está de baja y no se puede añadir.'
   if (message.includes('Only owners can change group status')) return 'Solo el director puede archivar o reactivar grupos.'
+  if (message.includes('drills_academy_name_idx')) return 'Ya existe un ejercicio con ese nombre.'
+  if (message.includes('Only owners can change drill status')) return 'Solo el director puede archivar o reactivar ejercicios.'
   if (message.includes('row-level security')) return `Sin permiso para este cambio. (Detalle: ${message})`
   if (message.includes('permission denied')) return `Sin permiso en la base de datos. (Detalle: ${message})`
   // Show the original text so problems can be diagnosed.

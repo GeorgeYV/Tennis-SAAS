@@ -70,8 +70,10 @@ export async function getDrill(academyId: string, drillId: string): Promise<Dril
   return data ? toDrill(data as DrillRow) : null
 }
 
-// The caller picks the id once per form and reuses it on every retry, so a
-// retry after a lost answer updates the stored drill instead of duplicating it.
+// The caller picks the id once per form and reuses it on every retry. If an
+// earlier attempt was stored but its answer was lost, the retry hits the
+// primary key and we return the stored drill as it is now (someone may have
+// edited it since), instead of making a duplicate or replaying old values.
 export async function createDrill(academyId: string, drillId: string, input: DrillInput): Promise<Drill> {
   const { data, error } = await supabase
     .from('drills')
@@ -81,10 +83,7 @@ export async function createDrill(academyId: string, drillId: string, input: Dri
   if (!error) return toDrill(data as DrillRow)
   if (error.code === '23505' && error.message.includes('drills_pkey')) {
     const existing = await getDrill(academyId, drillId)
-    if (existing) {
-      await updateDrill(academyId, drillId, input)
-      return { ...existing, ...input }
-    }
+    if (existing) return existing
   }
   throw error
 }

@@ -75,8 +75,11 @@ export function DrillDetail({ drillId }: { drillId: string }) {
 
   async function handleSave(values: DrillInput) {
     // Reload even if the save fails: the server may have stored it anyway.
+    // On success, show the saved values at once so reopening the editor
+    // never starts from the values before this save.
     try {
       await updateDrill(academyId, drillId, values)
+      setDrill((current) => (current ? { ...current, ...values } : current))
       setEditing(false)
     } finally {
       await load()

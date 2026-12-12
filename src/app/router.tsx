@@ -10,8 +10,10 @@ import { GroupsPage } from '@/pages/GroupsPage'
 import { LoginPage } from '@/pages/LoginPage'
 import { NewDrillPage } from '@/pages/NewDrillPage'
 import { NewGroupPage } from '@/pages/NewGroupPage'
+import { NewSessionPage } from '@/pages/NewSessionPage'
 import { NewStudentPage } from '@/pages/NewStudentPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
+import { SessionDetailPage } from '@/pages/SessionDetailPage'
 import { SettingsPage } from '@/pages/SettingsPage'
 import { StudentDetailPage } from '@/pages/StudentDetailPage'
 import { StudentsPage } from '@/pages/StudentsPage'
@@ -44,6 +46,8 @@ export const router = createBrowserRouter([
       { path: 'alumnos/grupos/nuevo', element: <NewGroupPage /> },
       { path: 'alumnos/grupos/:groupId', element: <GroupDetailPage /> },
       { path: 'entrenamientos', element: <TrainingsPage /> },
+      { path: 'entrenamientos/sesiones/nueva', element: <NewSessionPage /> },
+      { path: 'entrenamientos/sesiones/:sessionId', element: <SessionDetailPage />, handle: { wide: true } },
       { path: 'entrenamientos/ejercicios', element: <DrillsPage /> },
       { path: 'entrenamientos/ejercicios/nuevo', element: <NewDrillPage /> },
       { path: 'entrenamientos/ejercicios/:drillId', element: <DrillDetailPage /> },

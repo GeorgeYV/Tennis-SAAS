@@ -1,7 +1,9 @@
 -- Module 1: extra rules for groups, enforced in the database.
 
 -- New assignments only use active courts and active students. A group may
--- keep a court or student that was deactivated later.
+-- keep a court or student that was deactivated later. AFTER triggers, so a
+-- retried insert first hits the primary key (and the app recovers it); an
+-- error here still rolls the write back.
 create or replace function public.groups_check_court()
 returns trigger
 language plpgsql
@@ -19,7 +21,7 @@ $$;
 
 drop trigger if exists groups_check_court on public.groups;
 create trigger groups_check_court
-  before insert or update of court_id on public.groups
+  after insert or update of court_id on public.groups
   for each row execute function public.groups_check_court();
 
 create or replace function public.group_students_check_active()
@@ -37,7 +39,7 @@ $$;
 
 drop trigger if exists group_students_check_active on public.group_students;
 create trigger group_students_check_active
-  before insert on public.group_students
+  after insert on public.group_students
   for each row execute function public.group_students_check_active();
 
 -- Slots of the same group may not overlap on the same day (back-to-back is

@@ -3,9 +3,12 @@ import { createBrowserRouter } from 'react-router'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { RequireAuth } from '@/components/layout/RequireAuth'
 import { CreateAcademyPage } from '@/pages/CreateAcademyPage'
+import { DrillDetailPage } from '@/pages/DrillDetailPage'
+import { DrillsPage } from '@/pages/DrillsPage'
 import { GroupDetailPage } from '@/pages/GroupDetailPage'
 import { GroupsPage } from '@/pages/GroupsPage'
 import { LoginPage } from '@/pages/LoginPage'
+import { NewDrillPage } from '@/pages/NewDrillPage'
 import { NewGroupPage } from '@/pages/NewGroupPage'
 import { NewStudentPage } from '@/pages/NewStudentPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
@@ -41,6 +44,9 @@ export const router = createBrowserRouter([
       { path: 'alumnos/grupos/nuevo', element: <NewGroupPage /> },
       { path: 'alumnos/grupos/:groupId', element: <GroupDetailPage /> },
       { path: 'entrenamientos', element: <TrainingsPage /> },
+      { path: 'entrenamientos/ejercicios', element: <DrillsPage /> },
+      { path: 'entrenamientos/ejercicios/nuevo', element: <NewDrillPage /> },
+      { path: 'entrenamientos/ejercicios/:drillId', element: <DrillDetailPage /> },
       { path: 'ajustes', element: <SettingsPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],

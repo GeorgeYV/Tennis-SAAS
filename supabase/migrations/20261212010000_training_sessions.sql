@@ -155,8 +155,8 @@ create policy "Staff remove blocks" on public.session_blocks for delete to authe
 -- Explicit privileges (this Supabase project does not grant them by default).
 -- academy_id and group_id never change after insert. Blocks are only
 -- replaced as a whole (delete + insert), never edited in place.
--- The client may send its own session id so a retried create cannot make a
--- duplicate.
+-- The app sends a new session id on each create attempt; the unique
+-- (group, date, start time) rule prevents duplicates.
 -- ---------------------------------------------------------------------------
 revoke all on public.training_sessions, public.session_blocks from anon, authenticated;
 

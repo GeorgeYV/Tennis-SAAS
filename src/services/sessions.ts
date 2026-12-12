@@ -108,21 +108,16 @@ export async function getSession(academyId: string, sessionId: string): Promise<
   return data ? toSession(data as SessionRow) : null
 }
 
-// The caller picks the id once per form and reuses it on every retry. If an
-// earlier attempt was stored but its answer was lost, the retry hits the
-// primary key and we return the stored session as it is now.
+// The caller sends a new id on every attempt. Duplicates are prevented by the
+// unique (group, date, start time) rule in the database.
 export async function createSession(academyId: string, sessionId: string, input: NewSessionInput): Promise<TrainingSession> {
   const { data, error } = await supabase
     .from('training_sessions')
     .insert({ id: sessionId, academy_id: academyId, group_id: input.groupId, ...toRow(input) })
     .select(SESSION_COLUMNS)
     .single()
-  if (!error) return toSession(data as SessionRow)
-  if (error.code === '23505' && error.message.includes('training_sessions_pkey')) {
-    const existing = await getSession(academyId, sessionId)
-    if (existing) return existing
-  }
-  throw error
+  if (error) throw error
+  return toSession(data as SessionRow)
 }
 
 // RLS silently skips rows the user may not edit, so an empty result is

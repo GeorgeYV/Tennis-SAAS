@@ -39,28 +39,14 @@ create trigger group_students_check_active
   for each row execute function public.group_students_check_active();
 
 -- Slots of the same group may not overlap on the same day (back-to-back is
--- fine). A per-group lock makes two simultaneous inserts take turns, so the
--- second one sees the first.
-create function public.group_schedules_check_overlap()
-returns trigger
-language plpgsql
-set search_path = ''
-as $$
-begin
-  perform pg_advisory_xact_lock(hashtext('group_schedules:' || new.group_id::text));
-  if exists (
-    select 1 from public.group_schedules s
-    where s.group_id = new.group_id
-      and s.weekday = new.weekday
-      and s.start_time < new.end_time
-      and new.start_time < s.end_time
-  ) then
-    raise exception 'Schedule overlaps another slot' using errcode = '23P01';
-  end if;
-  return new;
-end;
-$$;
+-- fine: ranges are [start, end)). An exclusion constraint is safe under any
+-- isolation level and with simultaneous inserts. btree_gist lets the GiST
+-- index compare group_id and weekday with "=".
+create extension if not exists btree_gist with schema extensions;
 
-create trigger group_schedules_check_overlap
-  before insert on public.group_schedules
-  for each row execute function public.group_schedules_check_overlap();
+alter table public.group_schedules
+  add constraint group_schedules_no_overlap exclude using gist (
+    group_id with =,
+    weekday with =,
+    tsrange(date '2000-01-01' + start_time, date '2000-01-01' + end_time) with &&
+  );

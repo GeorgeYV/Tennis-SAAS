@@ -2,7 +2,7 @@
 
 -- New assignments only use active courts and active students. A group may
 -- keep a court or student that was deactivated later.
-create function public.groups_check_court()
+create or replace function public.groups_check_court()
 returns trigger
 language plpgsql
 set search_path = ''
@@ -17,11 +17,12 @@ begin
 end;
 $$;
 
+drop trigger if exists groups_check_court on public.groups;
 create trigger groups_check_court
   before insert or update of court_id on public.groups
   for each row execute function public.groups_check_court();
 
-create function public.group_students_check_active()
+create or replace function public.group_students_check_active()
 returns trigger
 language plpgsql
 set search_path = ''
@@ -34,6 +35,7 @@ begin
 end;
 $$;
 
+drop trigger if exists group_students_check_active on public.group_students;
 create trigger group_students_check_active
   before insert on public.group_students
   for each row execute function public.group_students_check_active();
@@ -43,6 +45,11 @@ create trigger group_students_check_active
 -- isolation level and with simultaneous inserts. btree_gist lets the GiST
 -- index compare group_id and weekday with "=".
 create extension if not exists btree_gist with schema extensions;
+
+-- Replaces an earlier draft of this file that used a trigger (safe to re-run).
+drop trigger if exists group_schedules_check_overlap on public.group_schedules;
+drop function if exists public.group_schedules_check_overlap();
+alter table public.group_schedules drop constraint if exists group_schedules_no_overlap;
 
 alter table public.group_schedules
   add constraint group_schedules_no_overlap exclude using gist (

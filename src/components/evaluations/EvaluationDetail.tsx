@@ -1,0 +1,120 @@
+import { useCallback, useEffect, useState } from 'react'
+import { useNavigate } from 'react-router'
+
+import { useSession } from '@/app/useSession'
+import { ConfirmButton } from '@/components/common/ConfirmButton'
+import { PageHeader } from '@/components/layout/PageHeader'
+import { LoadError } from '@/components/sessions/LoadError'
+import { Card, CardContent } from '@/components/ui/card'
+import { toSpanishError } from '@/lib/errorMessage'
+import { deleteEvaluation, getEvaluation, updateEvaluation, type Evaluation, type EvaluationInput } from '@/services/evaluations'
+
+import { EvaluationForm } from './EvaluationForm'
+import { EvaluationSummary } from './EvaluationSummary'
+import { formatEvaluationDate } from './evaluationAreas'
+
+type EvaluationDetailProps = {
+  studentId: string
+  evaluationId: string
+}
+
+// undefined = loading, null = not found.
+type Loaded = Evaluation | null | undefined
+
+// A draft opens in the form; a published evaluation is read-only.
+export function EvaluationDetail({ studentId, evaluationId }: EvaluationDetailProps) {
+  const { membership } = useSession()
+  const navigate = useNavigate()
+  const academyId = membership?.academy.id ?? ''
+  const isOwner = membership?.role === 'owner'
+  const [evaluation, setEvaluation] = useState<Loaded>(undefined)
+  const [loadError, setLoadError] = useState<string | null>(null)
+  const [deleteError, setDeleteError] = useState<string | null>(null)
+  const [deleting, setDeleting] = useState(false)
+  const studentPath = `/alumnos/${studentId}`
+
+  const load = useCallback(
+    (isCurrent: () => boolean = () => true) => {
+      getEvaluation(academyId, evaluationId)
+        .then((row) => {
+          // An evaluation of another student is treated as not found.
+          if (isCurrent()) setEvaluation(row && row.studentId === studentId ? row : null)
+        })
+        .catch((err: unknown) => {
+          if (isCurrent()) setLoadError(toSpanishError(err))
+        })
+    },
+    [academyId, evaluationId, studentId],
+  )
+
+  useEffect(() => {
+    let cancelled = false
+    load(() => !cancelled)
+    return () => {
+      cancelled = true
+    }
+  }, [load])
+
+  function retry() {
+    setLoadError(null)
+    load()
+  }
+
+  if (loadError) return <LoadError message={loadError} onRetry={retry} />
+  if (evaluation === undefined) return <p className="text-muted-foreground">Cargando evaluación…</p>
+  if (evaluation === null) return <p className="rounded-lg border-2 p-4">No encontramos esta evaluación.</p>
+
+  async function handleSave(values: EvaluationInput) {
+    await updateEvaluation(academyId, evaluationId, values)
+    navigate(studentPath, { replace: true })
+  }
+
+  async function handleDelete() {
+    setDeleteError(null)
+    setDeleting(true)
+    try {
+      await deleteEvaluation(academyId, evaluationId)
+      navigate(studentPath, { replace: true })
+    } catch (err) {
+      setDeleteError(toSpanishError(err))
+      setDeleting(false)
+    }
+  }
+
+  const canDelete = !evaluation.isPublished || isOwner
+  const date = formatEvaluationDate(evaluation.evaluatedOn)
+
+  return (
+    <>
+      <PageHeader
+        title={evaluation.isPublished ? `Evaluación del ${date}` : 'Borrador de evaluación'}
+        description={evaluation.isPublished ? 'Publicada' : 'Aún no está publicada: puedes seguir editándola.'}
+      />
+      <Card>
+        <CardContent>
+          {evaluation.isPublished ? (
+            <EvaluationSummary evaluation={evaluation} />
+          ) : (
+            <EvaluationForm initial={evaluation} onSubmit={handleSave} onCancel={() => navigate(studentPath)} />
+          )}
+        </CardContent>
+      </Card>
+
+      {canDelete && (
+        <div className="mt-4 flex flex-col gap-3">
+          {deleteError && (
+            <p role="alert" className="rounded-md border-2 border-destructive p-3 font-semibold text-destructive">
+              {deleteError}
+            </p>
+          )}
+          <ConfirmButton
+            label={evaluation.isPublished ? 'Eliminar evaluación' : 'Eliminar borrador'}
+            confirmLabel="Sí, eliminar"
+            disabled={deleting}
+            onConfirm={() => void handleDelete()}
+          />
+        </div>
+      )}
+    </>
+  )
+}

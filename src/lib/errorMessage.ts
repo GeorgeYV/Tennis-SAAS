@@ -36,6 +36,8 @@ export function toSpanishError(error: unknown): string {
     return 'Esta sesión ya tiene asistencia: no se puede cambiar su fecha ni su hora de inicio.'
   if (message.includes('Student is not in this group')) return 'Ese alumno ya no está en el grupo.'
   if (message.includes('Alert not found')) return 'Esta alerta ya fue revisada.'
+  if (message.includes('Evaluation is published')) return 'Esta evaluación ya está publicada y no se puede editar.'
+  if (message.includes('evaluation not deleted')) return 'Solo el director puede eliminar una evaluación publicada.'
   if (message.includes('row-level security')) return `Sin permiso para este cambio. (Detalle: ${message})`
   if (message.includes('permission denied')) return `Sin permiso en la base de datos. (Detalle: ${message})`
   // Show the original text so problems can be diagnosed.

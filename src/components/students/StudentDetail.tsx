@@ -8,6 +8,7 @@ import { StudentMatches } from '@/components/matches/StudentMatches'
 import { StudentNotes } from '@/components/notes/StudentNotes'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { StudentVideos } from '@/components/videos/StudentVideos'
 import { toSpanishError } from '@/lib/errorMessage'
 import { getStudent, setStudentActive, updateStudent, type Student, type StudentInput } from '@/services/students'
 
@@ -127,6 +128,7 @@ export function StudentDetail({ studentId }: { studentId: string }) {
 
       {!editing && <StudentEvaluations academyId={academyId} studentId={studentId} canCreate={student.isActive} />}
       {!editing && <StudentMatches academyId={academyId} studentId={studentId} canCreate={student.isActive} />}
+      {!editing && <StudentVideos academyId={academyId} studentId={studentId} canCreate={student.isActive} />}
       {!editing && <StudentNotes academyId={academyId} studentId={studentId} canWrite={student.isActive} />}
 
       {isOwner && !editing && (

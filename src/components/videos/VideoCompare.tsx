@@ -47,6 +47,14 @@ export function VideoCompare({ studentId }: { studentId: string }) {
     }
   }, [academyId, studentId, attempt])
 
+  // Paths of the two clips on screen now, read by renewals that finish later.
+  const shownPaths = useRef<string[]>([])
+  useEffect(() => {
+    shownPaths.current = [beforeId, afterId]
+      .map((id) => videos?.find((video) => video.id === id)?.storagePath)
+      .filter((path): path is string => path !== undefined)
+  })
+
   // The playback rate resets when a video changes, so apply it on every render.
   useEffect(() => {
     for (const video of [beforeRef.current, afterRef.current]) {
@@ -130,8 +138,9 @@ export function VideoCompare({ studentId }: { studentId: string }) {
       .then((fresh) => {
         const url = fresh.get(path)
         if (!url) return
-        // Stop again: "Reproducir" may have been tapped while waiting.
-        stopBoth(true)
+        // Stop again if the clip is still on screen: "Reproducir" may have
+        // been tapped while waiting. A clip no longer shown leaves the pair alone.
+        if (shownPaths.current.includes(path)) stopBoth(true)
         setUrls((current) => new Map(current).set(path, url))
       })
       .catch(() => undefined)

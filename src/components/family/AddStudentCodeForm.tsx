@@ -41,9 +41,12 @@ export function AddStudentCodeForm({ onLinked }: AddStudentCodeFormProps) {
       // The account may have left the academy meanwhile (its last student was
       // unlinked). Reloading the membership lets the route guard send it to
       // "Tengo un código", which asks for the name a new membership needs.
-      await refreshMembership().catch((refreshErr: unknown) => {
+      try {
+        await refreshMembership()
+      } catch (refreshErr) {
         console.error('Could not refresh membership after a failed code', refreshErr)
-      })
+        setError('No pudimos comprobar tu cuenta. Recarga la página e inténtalo de nuevo.')
+      }
     }
     // Reload even after an error: the link may have been saved anyway.
     await onLinked()

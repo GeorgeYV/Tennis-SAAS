@@ -106,10 +106,13 @@ grant select, delete on public.student_family_links to authenticated;
 
 -- When a family account loses its last linked student, it leaves the
 -- academy too, so no account keeps a membership it cannot use.
--- It takes the same per-user lock as join_with_code(), so two removals, or a
--- removal and a redemption, for one account run one after the other and the
--- check below always sees the other one's committed result.
-create or replace function public.student_family_links_drop_empty_membership()
+-- Both triggers use the same per-user lock as join_with_code(), so two
+-- removals, or a removal and a redemption, for one account run one after
+-- the other and the check always sees the other one's committed result.
+-- The lock is taken BEFORE the row is deleted, in the same order as
+-- join_with_code() (lock first, then the link row), so the two cannot
+-- wait on each other.
+create or replace function public.student_family_links_lock_account()
 returns trigger
 language plpgsql
 security definer
@@ -117,6 +120,17 @@ set search_path = ''
 as $$
 begin
   perform pg_advisory_xact_lock(hashtext('academy_membership:' || old.user_id::text));
+  return old;
+end;
+$$;
+
+create or replace function public.student_family_links_drop_empty_membership()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
   if not exists (
     select 1 from public.student_family_links l
     where l.academy_id = old.academy_id and l.user_id = old.user_id
@@ -130,8 +144,15 @@ begin
 end;
 $$;
 
+revoke execute on function public.student_family_links_lock_account() from public, anon, authenticated;
 revoke execute on function public.student_family_links_drop_empty_membership() from public, anon, authenticated;
 
+drop trigger if exists student_family_links_lock_account on public.student_family_links;
+create trigger student_family_links_lock_account
+  before delete on public.student_family_links
+  for each row execute function public.student_family_links_lock_account();
+
+drop trigger if exists student_family_links_drop_empty_membership on public.student_family_links;
 create trigger student_family_links_drop_empty_membership
   after delete on public.student_family_links
   for each row execute function public.student_family_links_drop_empty_membership();

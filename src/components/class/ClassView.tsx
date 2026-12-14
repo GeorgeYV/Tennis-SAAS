@@ -81,7 +81,7 @@ export function ClassView({ sessionId }: { sessionId: string }) {
       </div>
       {/* Both tabs stay mounted so marks are not lost when switching. */}
       <div hidden={tab !== 'attendance'}>
-        <AttendanceList sessionId={session.id} students={roster} initial={data.attendance} />
+        <AttendanceList academyId={academyId} sessionId={session.id} students={roster} initial={data.attendance} />
       </div>
       <div hidden={tab !== 'plan'}>
         <DayPlan session={session} drills={data.drills} />

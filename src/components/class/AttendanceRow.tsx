@@ -1,3 +1,6 @@
+import { NotebookPen } from 'lucide-react'
+import type { ReactNode } from 'react'
+
 import { cn } from '@/lib/utils'
 import type { AttendanceStatus } from '@/services/attendance'
 import type { StudentName } from '@/services/students'
@@ -13,14 +16,23 @@ type AttendanceRowProps = {
   status: AttendanceStatus | undefined
   saving: boolean
   onChange: (status: AttendanceStatus) => void
+  noteOpen: boolean
+  // True while a note is saving: the note button can't open or close forms.
+  noteLocked: boolean
+  onToggleNote: () => void
+  // The note form, shown under the buttons while noteOpen.
+  note: ReactNode
+  // Shows a short confirmation after a note was saved.
+  noteSaved: boolean
 }
 
 function initials(student: StudentName): string {
   return `${student.firstName.charAt(0)}${student.lastName.charAt(0)}`.toUpperCase()
 }
 
-// One student: initials, name and three large buttons (one tap each).
-export function AttendanceRow({ student, status, saving, onChange }: AttendanceRowProps) {
+// One student: initials, name, a quick-note button and three large
+// attendance buttons (one tap each).
+export function AttendanceRow({ student, status, saving, onChange, noteOpen, noteLocked, onToggleNote, note, noteSaved }: AttendanceRowProps) {
   const name = `${student.firstName} ${student.lastName}`
   return (
     <li className="flex flex-col gap-3 rounded-lg border-2 p-3">
@@ -33,6 +45,19 @@ export function AttendanceRow({ student, status, saving, onChange }: AttendanceR
         </span>
         <p className="min-w-0 flex-1 truncate text-lg font-bold">{name}</p>
         {saving && <span className="text-sm text-muted-foreground">Guardando…</span>}
+        <button
+          type="button"
+          aria-expanded={noteOpen}
+          aria-label={`Nota rápida de ${name}`}
+          onClick={onToggleNote}
+          disabled={noteLocked}
+          className={cn(
+            'flex size-12 shrink-0 items-center justify-center rounded-md border-2 disabled:opacity-60',
+            noteOpen ? 'border-primary bg-primary text-primary-foreground' : 'bg-background hover:bg-accent',
+          )}
+        >
+          <NotebookPen aria-hidden />
+        </button>
       </div>
       <div role="group" aria-label={`Asistencia de ${name}`} className="grid grid-cols-3 gap-2">
         {OPTIONS.map((option) => {
@@ -54,6 +79,12 @@ export function AttendanceRow({ student, status, saving, onChange }: AttendanceR
           )
         })}
       </div>
+      {noteOpen && note}
+      {noteSaved && !noteOpen && (
+        <p role="status" className="font-semibold text-green-800">
+          Nota guardada. La verás en la ficha del alumno.
+        </p>
+      )}
     </li>
   )
 }

@@ -22,12 +22,31 @@ export function TodayClasses() {
   const navigate = useNavigate()
   const [today, setToday] = useState(() => todayIsoDate())
   const { options, error: optionsError, retry: retryOptions } = useSessionOptions(academyId)
-  const [sessions, setSessions] = useState<TrainingSession[] | null>(null)
+  // Kept with its date, so a list from yesterday is never shown as today's.
+  const [loaded, setLoaded] = useState<{ date: string; rows: TrainingSession[] } | null>(null)
+  const sessions = loaded?.date === today ? loaded.rows : null
   const [error, setError] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
   const [showAll, setShowAll] = useState(false)
   const [startingKey, setStartingKey] = useState<string | null>(null)
   const [startError, setStartError] = useState<string | null>(null)
+
+  // A phone left on this screen overnight shows the new day when it wakes up,
+  // and an open screen moves to the new day within a minute of midnight.
+  useEffect(() => {
+    function refreshDate() {
+      const now = todayIsoDate()
+      setToday((prev) => (prev === now ? prev : now))
+    }
+    const timer = window.setInterval(refreshDate, 60_000)
+    document.addEventListener('visibilitychange', refreshDate)
+    window.addEventListener('focus', refreshDate)
+    return () => {
+      window.clearInterval(timer)
+      document.removeEventListener('visibilitychange', refreshDate)
+      window.removeEventListener('focus', refreshDate)
+    }
+  }, [])
 
   useEffect(() => {
     if (!academyId) return
@@ -35,7 +54,7 @@ export function TodayClasses() {
     listSessionsOn(academyId, today)
       .then((rows) => {
         if (cancelled) return
-        setSessions(rows)
+        setLoaded({ date: today, rows })
         setError(null)
       })
       .catch((err: unknown) => {
@@ -62,7 +81,6 @@ export function TodayClasses() {
     // The page may have stayed open past midnight: reload today's classes.
     const now = todayIsoDate()
     if (now !== today) {
-      setSessions(null)
       setToday(now)
       return
     }

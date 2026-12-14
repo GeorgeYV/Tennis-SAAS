@@ -4,6 +4,7 @@ import { useSession } from '@/app/useSession'
 import { ConfirmButton } from '@/components/common/ConfirmButton'
 import { StudentEvaluations } from '@/components/evaluations/StudentEvaluations'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { StudentNotes } from '@/components/notes/StudentNotes'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { toSpanishError } from '@/lib/errorMessage'
@@ -124,6 +125,7 @@ export function StudentDetail({ studentId }: { studentId: string }) {
       </Card>
 
       {!editing && <StudentEvaluations academyId={academyId} studentId={studentId} canCreate={student.isActive} />}
+      {!editing && <StudentNotes academyId={academyId} studentId={studentId} canWrite={student.isActive} />}
 
       {isOwner && !editing && (
         <div className="mt-8 flex flex-col gap-3">

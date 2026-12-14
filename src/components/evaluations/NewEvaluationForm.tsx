@@ -20,7 +20,7 @@ export function NewEvaluationForm({ studentId }: { studentId: string }) {
     } catch (err) {
       // An earlier attempt already published it: show what was stored.
       if (err instanceof Error && err.message.includes('Evaluation is published')) {
-        navigate(`${studentPath}/evaluaciones/${evaluationId}`, { replace: true })
+        navigate(`${studentPath}/evaluaciones/${evaluationId}`, { replace: true, state: { alreadyPublished: true } })
         return
       }
       throw err

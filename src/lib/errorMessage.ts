@@ -38,6 +38,9 @@ export function toSpanishError(error: unknown): string {
   if (message.includes('Alert not found')) return 'Esta alerta ya fue revisada.'
   if (message.includes('Evaluation is published')) return 'Esta evaluación ya está publicada y no se puede editar.'
   if (message.includes('evaluation not deleted')) return 'Solo el director puede eliminar una evaluación publicada.'
+  if (message.includes('Note already saved with other text'))
+    return 'La nota ya se había guardado con el texto anterior. Recarga para verla y borra o escribe otra si hace falta.'
+  if (message.includes('note not deleted')) return 'Solo quien escribió la nota o el director pueden borrarla.'
   if (message.includes('row-level security')) return `Sin permiso para este cambio. (Detalle: ${message})`
   if (message.includes('permission denied')) return `Sin permiso en la base de datos. (Detalle: ${message})`
   // Show the original text so problems can be diagnosed.

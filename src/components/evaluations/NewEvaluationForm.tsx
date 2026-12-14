@@ -15,7 +15,16 @@ export function NewEvaluationForm({ studentId }: { studentId: string }) {
 
   async function handleSubmit(values: EvaluationInput) {
     if (!membership) return
-    await createEvaluation(membership.academy.id, evaluationId, studentId, values)
+    try {
+      await createEvaluation(membership.academy.id, evaluationId, studentId, values)
+    } catch (err) {
+      // An earlier attempt already published it: show what was stored.
+      if (err instanceof Error && err.message.includes('Evaluation is published')) {
+        navigate(`${studentPath}/evaluaciones/${evaluationId}`, { replace: true })
+        return
+      }
+      throw err
+    }
     navigate(studentPath, { replace: true })
   }
 

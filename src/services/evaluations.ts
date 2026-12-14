@@ -119,11 +119,27 @@ export async function createEvaluation(
   if (!error) return
   if (error.code === '23505' && error.message.includes('evaluations_pkey')) {
     const existing = await getEvaluation(academyId, evaluationId)
-    // Already published by the earlier attempt: nothing left to do.
-    if (existing?.isPublished) return
+    // Already published by the earlier attempt: a success only if nothing
+    // changed since, because a published evaluation cannot be edited.
+    if (existing?.isPublished) {
+      if (sameContent(existing, input)) return
+      throw new Error('Evaluation is published')
+    }
     if (existing) return updateEvaluation(academyId, evaluationId, input)
   }
   throw error
+}
+
+function sameContent(stored: Evaluation, input: EvaluationInput): boolean {
+  return (
+    stored.isPublished === input.isPublished &&
+    stored.evaluatedOn === input.evaluatedOn &&
+    AREA_KEYS.every((key) => stored.scores[key] === input.scores[key]) &&
+    stored.tags.length === input.tags.length &&
+    stored.tags.every((tag, i) => tag === input.tags[i]) &&
+    stored.strength === input.strength &&
+    stored.nextGoal === input.nextGoal
+  )
 }
 
 // Only drafts can change (the database rejects edits to published ones).

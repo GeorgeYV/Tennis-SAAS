@@ -65,7 +65,19 @@ export function EvaluationDetail({ studentId, evaluationId }: EvaluationDetailPr
   if (evaluation === null) return <p className="rounded-lg border-2 p-4">No encontramos esta evaluación.</p>
 
   async function handleSave(values: EvaluationInput) {
-    await updateEvaluation(academyId, evaluationId, values)
+    try {
+      await updateEvaluation(academyId, evaluationId, values)
+    } catch (err) {
+      // The save may have been stored (e.g. published) even though its answer
+      // was lost. If it is now published, show it read-only; if it is still a
+      // draft, the form keeps the edits and shows the error for a retry.
+      const stored = await getEvaluation(academyId, evaluationId).catch(() => null)
+      if (stored?.isPublished) {
+        setEvaluation(stored)
+        return
+      }
+      throw err
+    }
     navigate(studentPath, { replace: true })
   }
 

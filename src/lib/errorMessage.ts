@@ -25,6 +25,11 @@ export function toSpanishError(error: unknown): string {
   if (message.includes('Only owners can change group status')) return 'Solo el director puede archivar o reactivar grupos.'
   if (message.includes('drills_academy_name_idx')) return 'Ya existe un ejercicio con ese nombre.'
   if (message.includes('Only owners can change drill status')) return 'Solo el director puede archivar o reactivar ejercicios.'
+  if (message.includes('training_sessions_group_id_session_date_start_time_key'))
+    return 'Ese grupo ya tiene una sesión ese día a esa hora.'
+  if (message.includes('Group is not active')) return 'Ese grupo está archivado. Elige otro.'
+  if (message.includes('Session coach must be academy staff')) return 'El entrenador elegido ya no está en la academia.'
+  if (message.includes('Session not found')) return 'No encontramos esta sesión. Puede que se haya eliminado.'
   if (message.includes('row-level security')) return `Sin permiso para este cambio. (Detalle: ${message})`
   if (message.includes('permission denied')) return `Sin permiso en la base de datos. (Detalle: ${message})`
   // Show the original text so problems can be diagnosed.

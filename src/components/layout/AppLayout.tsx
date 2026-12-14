@@ -1,6 +1,7 @@
-import { Outlet } from 'react-router'
+import { Outlet, useMatches } from 'react-router'
 
 import { useSession } from '@/app/useSession'
+import { cn } from '@/lib/utils'
 import { getLogoUrl } from '@/services/academies'
 
 import { BottomNav } from './BottomNav'
@@ -9,6 +10,9 @@ export function AppLayout() {
   const { membership } = useSession()
   const academy = membership?.academy
   const logoUrl = getLogoUrl(academy?.logoPath ?? null)
+  // Routes with handle { wide: true } (e.g. the session builder) use more
+  // width on desktop for their two-column layout.
+  const wide = useMatches().some((match) => (match.handle as { wide?: boolean } | undefined)?.wide)
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -19,7 +23,7 @@ export function AppLayout() {
         </div>
       </header>
       {/* Bottom padding keeps content clear of the fixed bottom nav. */}
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pt-4 pb-24">
+      <main className={cn('mx-auto w-full max-w-3xl flex-1 px-4 pt-4 pb-24', wide && 'lg:max-w-6xl')}>
         <Outlet />
       </main>
       <BottomNav />

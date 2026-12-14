@@ -127,7 +127,7 @@ export async function createEvaluation(
       if (sameContent(existing, input)) return
       throw new Error('Evaluation is published')
     }
-    if (existing) return updateEvaluation(academyId, evaluationId, input)
+    if (existing) return updateEvaluation(academyId, studentId, evaluationId, input)
   }
   throw error
 }
@@ -147,11 +147,18 @@ function sameContent(stored: Evaluation, input: EvaluationInput): boolean {
 // Only drafts can change (the database rejects edits to published ones).
 // RLS silently skips rows the user may not edit, so an empty result is
 // reported as an error instead of a silent success.
-export async function updateEvaluation(academyId: string, evaluationId: string, input: EvaluationInput): Promise<void> {
+// studentId pins the row to the student the user is looking at.
+export async function updateEvaluation(
+  academyId: string,
+  studentId: string,
+  evaluationId: string,
+  input: EvaluationInput,
+): Promise<void> {
   const { data, error } = await supabase
     .from('evaluations')
     .update(toRow(input))
     .eq('academy_id', academyId)
+    .eq('student_id', studentId)
     .eq('id', evaluationId)
     .select('id')
   if (error) throw error
@@ -161,11 +168,17 @@ export async function updateEvaluation(academyId: string, evaluationId: string, 
 // Coaches may delete drafts; owners may delete any evaluation.
 // isPublished is the state the user saw: if someone published the draft in
 // the meantime, nothing is deleted and the caller reloads.
-export async function deleteEvaluation(academyId: string, evaluationId: string, isPublished: boolean): Promise<void> {
+export async function deleteEvaluation(
+  academyId: string,
+  studentId: string,
+  evaluationId: string,
+  isPublished: boolean,
+): Promise<void> {
   const { data, error } = await supabase
     .from('evaluations')
     .delete()
     .eq('academy_id', academyId)
+    .eq('student_id', studentId)
     .eq('id', evaluationId)
     .eq('is_published', isPublished)
     .select('id')

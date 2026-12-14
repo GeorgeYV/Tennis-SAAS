@@ -67,7 +67,7 @@ export function EvaluationDetail({ studentId, evaluationId }: EvaluationDetailPr
 
   async function handleSave(values: EvaluationInput) {
     try {
-      await updateEvaluation(academyId, evaluationId, values)
+      await updateEvaluation(academyId, studentId, evaluationId, values)
     } catch (err) {
       // The save may have been stored (e.g. published) even though its answer
       // was lost. If it is now published, show it read-only; if it is still a
@@ -86,7 +86,7 @@ export function EvaluationDetail({ studentId, evaluationId }: EvaluationDetailPr
     setDeleteError(null)
     setDeleting(true)
     try {
-      await deleteEvaluation(academyId, evaluationId, shownAsPublished)
+      await deleteEvaluation(academyId, studentId, evaluationId, shownAsPublished)
       navigate(studentPath, { replace: true })
     } catch (err) {
       // Show the current state (e.g. it was published meanwhile) before

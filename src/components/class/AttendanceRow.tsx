@@ -17,6 +17,8 @@ type AttendanceRowProps = {
   saving: boolean
   onChange: (status: AttendanceStatus) => void
   noteOpen: boolean
+  // True while a note is saving: the note button can't open or close forms.
+  noteLocked: boolean
   onToggleNote: () => void
   // The note form, shown under the buttons while noteOpen.
   note: ReactNode
@@ -30,7 +32,7 @@ function initials(student: StudentName): string {
 
 // One student: initials, name, a quick-note button and three large
 // attendance buttons (one tap each).
-export function AttendanceRow({ student, status, saving, onChange, noteOpen, onToggleNote, note, noteSaved }: AttendanceRowProps) {
+export function AttendanceRow({ student, status, saving, onChange, noteOpen, noteLocked, onToggleNote, note, noteSaved }: AttendanceRowProps) {
   const name = `${student.firstName} ${student.lastName}`
   return (
     <li className="flex flex-col gap-3 rounded-lg border-2 p-3">
@@ -48,8 +50,9 @@ export function AttendanceRow({ student, status, saving, onChange, noteOpen, onT
           aria-expanded={noteOpen}
           aria-label={`Nota rápida de ${name}`}
           onClick={onToggleNote}
+          disabled={noteLocked}
           className={cn(
-            'flex size-12 shrink-0 items-center justify-center rounded-md border-2',
+            'flex size-12 shrink-0 items-center justify-center rounded-md border-2 disabled:opacity-60',
             noteOpen ? 'border-primary bg-primary text-primary-foreground' : 'bg-background hover:bg-accent',
           )}
         >

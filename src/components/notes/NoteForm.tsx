@@ -13,10 +13,12 @@ type NoteFormProps = {
   label: string
   onSaved: () => void
   onCancel?: () => void
+  // Lets the parent lock controls that would close this form mid-save.
+  onSavingChange?: (saving: boolean) => void
 }
 
 // Short note. The phone keyboard's microphone can dictate into it.
-export function NoteForm({ academyId, studentId, sessionId, label, onSaved, onCancel }: NoteFormProps) {
+export function NoteForm({ academyId, studentId, sessionId, label, onSaved, onCancel, onSavingChange }: NoteFormProps) {
   // One id per note: a retry after a lost answer finds the stored note.
   const [noteId, setNoteId] = useState(() => crypto.randomUUID())
   const [body, setBody] = useState('')
@@ -30,6 +32,7 @@ export function NoteForm({ academyId, studentId, sessionId, label, onSaved, onCa
     const text = body.trim()
     if (text === '') return setError('Escribe la nota.')
     setSaving(true)
+    onSavingChange?.(true)
     try {
       await createNote(academyId, noteId, { studentId, sessionId, body: text })
       setBody('')
@@ -39,6 +42,7 @@ export function NoteForm({ academyId, studentId, sessionId, label, onSaved, onCa
       setError(toSpanishError(err))
     } finally {
       setSaving(false)
+      onSavingChange?.(false)
     }
   }
 

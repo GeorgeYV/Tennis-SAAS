@@ -26,6 +26,8 @@ export function AttendanceList({ academyId, sessionId, students, initial }: Atte
   // Student whose quick-note form is open, and the last one whose note was saved.
   const [noteFor, setNoteFor] = useState<string | null>(null)
   const [noteSavedFor, setNoteSavedFor] = useState<string | null>(null)
+  // While a note is saving, no note form can be opened or closed.
+  const [noteSaving, setNoteSaving] = useState(false)
   // Synchronous guard (state updates are not immediate).
   const pending = useRef(new Set<string>())
   // After a failed save the server may hold either mark, so the next tap is
@@ -119,7 +121,9 @@ export function AttendanceList({ academyId, sessionId, students, initial }: Atte
             saving={bulkBusy || saving.has(student.id)}
             onChange={(status) => void mark(student.id, status)}
             noteOpen={noteFor === student.id}
+            noteLocked={noteSaving}
             onToggleNote={() => {
+              if (noteSaving) return
               setNoteSavedFor(null)
               setNoteFor(noteFor === student.id ? null : student.id)
             }}
@@ -135,6 +139,7 @@ export function AttendanceList({ academyId, sessionId, students, initial }: Atte
                   setNoteSavedFor(student.id)
                 }}
                 onCancel={() => setNoteFor(null)}
+                onSavingChange={setNoteSaving}
               />
             }
             noteSaved={noteSavedFor === student.id}

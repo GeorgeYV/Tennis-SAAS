@@ -47,6 +47,7 @@ export function toSpanishError(error: unknown): string {
     return 'Revisa el marcador: hasta 5 sets, y sin sets solo si fue W.O.'
   if (message.includes('Unsupported video format')) return 'Formato no permitido. Usa un video MP4, MOV, WebM o 3GP.'
   if (message.includes('Video too large')) return 'El video pesa más de 50 MB. Recórtalo o grábalo más corto.'
+  if (message.includes('Video not found')) return 'No encontramos este video. Puede que ya se haya eliminado.'
   if (message.includes('video not deleted')) return 'Solo el director puede eliminar videos.'
   if (message.includes('row-level security')) return `Sin permiso para este cambio. (Detalle: ${message})`
   if (message.includes('permission denied')) return `Sin permiso en la base de datos. (Detalle: ${message})`

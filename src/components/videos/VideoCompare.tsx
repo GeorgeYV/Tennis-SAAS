@@ -68,6 +68,59 @@ export function VideoCompare({ studentId }: { studentId: string }) {
     }
   }
 
+  // "Reproducir" plays both clips together: they start only once both can
+  // play, and if one stops to load, the other waits for it.
+  const together = useRef(false)
+
+  function startIfReady() {
+    const clips = [beforeRef.current, afterRef.current]
+    if (!together.current || clips.some((video) => !video || video.readyState < HTMLMediaElement.HAVE_FUTURE_DATA)) return
+    both((video) => void video.play().catch(() => undefined))
+  }
+
+  function playBoth() {
+    together.current = true
+    both((video) => video.pause())
+    startIfReady()
+  }
+
+  function stopBoth(restart: boolean) {
+    together.current = false
+    both((video) => {
+      video.pause()
+      if (restart) video.currentTime = 0
+    })
+  }
+
+  function handleWaiting(stalled: HTMLVideoElement) {
+    if (together.current) both((video) => video !== stalled && video.pause())
+  }
+
+  // Temporary links expire after an hour: on a playback error, ask for a new
+  // one (at most once a minute per video, so a broken file cannot loop).
+  const renewedAt = useRef(new Map<string, number>())
+
+  function renewUrl(path: string) {
+    const last = renewedAt.current.get(path) ?? 0
+    if (Date.now() - last < 60_000) return
+    renewedAt.current.set(path, Date.now())
+    getVideoUrls([path])
+      .then((fresh) => {
+        const url = fresh.get(path)
+        if (url) setUrls((current) => new Map(current).set(path, url))
+      })
+      .catch(() => undefined)
+  }
+
+  const paneEvents = {
+    onCanPlay: startIfReady,
+    onWaiting: handleWaiting,
+    onEnded: () => {
+      together.current = false
+    },
+    onError: renewUrl,
+  }
+
   if (error) return <LoadError message={error} onRetry={retry} />
   if (videos === undefined) return <p className="text-muted-foreground">Cargando videos…</p>
   if (videos.length < 2) return <p className="rounded-lg border-2 p-4">Hacen falta al menos dos videos para comparar.</p>
@@ -87,6 +140,7 @@ export function VideoCompare({ studentId }: { studentId: string }) {
           url={before ? urls.get(before.storagePath) : undefined}
           onSelect={setBeforeId}
           videoRef={beforeRef}
+          {...paneEvents}
         />
         <ComparePane
           id="after"
@@ -96,26 +150,18 @@ export function VideoCompare({ studentId }: { studentId: string }) {
           url={after ? urls.get(after.storagePath) : undefined}
           onSelect={setAfterId}
           videoRef={afterRef}
+          {...paneEvents}
         />
       </div>
 
       <div className="grid grid-cols-3 gap-2">
-        <Button size="lg" onClick={() => both((video) => void video.play().catch(() => undefined))}>
+        <Button size="lg" onClick={playBoth}>
           Reproducir
         </Button>
-        <Button size="lg" variant="outline" onClick={() => both((video) => video.pause())}>
+        <Button size="lg" variant="outline" onClick={() => stopBoth(false)}>
           Pausar
         </Button>
-        <Button
-          size="lg"
-          variant="outline"
-          onClick={() =>
-            both((video) => {
-              video.pause()
-              video.currentTime = 0
-            })
-          }
-        >
+        <Button size="lg" variant="outline" onClick={() => stopBoth(true)}>
           Al inicio
         </Button>
       </div>
@@ -148,9 +194,13 @@ type ComparePaneProps = {
   url: string | undefined
   onSelect: (id: string) => void
   videoRef: RefObject<HTMLVideoElement | null>
+  onCanPlay: () => void
+  onWaiting: (video: HTMLVideoElement) => void
+  onEnded: () => void
+  onError: (path: string) => void
 }
 
-function ComparePane({ id, label, videos, selected, url, onSelect, videoRef }: ComparePaneProps) {
+function ComparePane({ id, label, videos, selected, url, onSelect, videoRef, onCanPlay, onWaiting, onEnded, onError }: ComparePaneProps) {
   return (
     <div className="flex flex-col gap-2">
       <Label htmlFor={`compare-${id}`} className="text-lg font-bold">
@@ -164,7 +214,19 @@ function ComparePane({ id, label, videos, selected, url, onSelect, videoRef }: C
         ))}
       </NativeSelect>
       {url ? (
-        <video ref={videoRef} src={url} controls playsInline preload="metadata" aria-label={label} className="w-full rounded-md bg-black" />
+        <video
+          ref={videoRef}
+          src={url}
+          controls
+          playsInline
+          preload="auto"
+          aria-label={label}
+          className="w-full rounded-md bg-black"
+          onCanPlay={onCanPlay}
+          onWaiting={(e) => onWaiting(e.currentTarget)}
+          onEnded={onEnded}
+          onError={() => selected && onError(selected.storagePath)}
+        />
       ) : (
         <p className="rounded-md border-2 p-3 text-muted-foreground">No encontramos el archivo de este video.</p>
       )}

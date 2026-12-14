@@ -13,8 +13,10 @@ import { toIsoDate } from './videoFormat'
 export function NewVideoForm({ studentId }: { studentId: string }) {
   const { membership } = useSession()
   const navigate = useNavigate()
-  // One id per form: a retry after a lost answer finds the stored video.
-  const [videoId] = useState(() => crypto.randomUUID())
+  // One id per file, title and date: a retry of the same upload after a lost
+  // answer finds the stored video; any change starts a new upload.
+  const [videoId, setVideoId] = useState(() => crypto.randomUUID())
+  const newUpload = () => setVideoId(crypto.randomUUID())
   const [file, setFile] = useState<File | null>(null)
   const [title, setTitle] = useState('')
   const [recordedOn, setRecordedOn] = useState(() => toIsoDate(new Date()))
@@ -33,6 +35,7 @@ export function NewVideoForm({ studentId }: { studentId: string }) {
 
   function handleFile(selected: File | null) {
     setError(null)
+    newUpload()
     setFile(null)
     if (!selected) return
     if (!isSupportedVideo(selected)) return setError('Formato no permitido. Usa un video MP4, MOV, WebM o 3GP.')
@@ -48,7 +51,8 @@ export function NewVideoForm({ studentId }: { studentId: string }) {
     if (!membership) return
     if (!file) return setError('Elige un video.')
     if (title.trim() === '') return setError('Escribe un título, por ejemplo "Saque".')
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(recordedOn)) return setError('Elige la fecha del video.')
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(recordedOn) || recordedOn < '2000-01-01' || recordedOn > '2100-12-31')
+      return setError('Elige una fecha válida para el video.')
     setUploading(true)
     try {
       await uploadVideo(membership.academy.id, studentId, videoId, { title: title.trim(), recordedOn, file })
@@ -75,11 +79,17 @@ export function NewVideoForm({ studentId }: { studentId: string }) {
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="video-title">Título</Label>
-          <Input id="video-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={120} placeholder="Ej.: Saque, Revés a una mano" />
+          <Input id="video-title" value={title} onChange={(e) => {
+              setTitle(e.target.value)
+              newUpload()
+            }} maxLength={120} placeholder="Ej.: Saque, Revés a una mano" />
         </div>
         <div className="flex flex-col gap-2">
           <Label htmlFor="video-date">Fecha de grabación</Label>
-          <Input id="video-date" type="date" value={recordedOn} onChange={(e) => setRecordedOn(e.target.value)} />
+          <Input id="video-date" type="date" value={recordedOn} onChange={(e) => {
+              setRecordedOn(e.target.value)
+              newUpload()
+            }} />
         </div>
       </fieldset>
 

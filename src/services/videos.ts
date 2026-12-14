@@ -72,18 +72,21 @@ export async function listStudentVideos(academyId: string, studentId: string): P
   return (data as VideoRow[]).map(toVideo)
 }
 
-// Uploads the file, then records it. The caller picks the id once per form
-// and reuses it on every retry, so a retry after a lost answer finds the
-// file (and row) it already stored instead of making a copy.
+// Uploads the file, then records it. The caller picks one id per file,
+// title and date (a new id when any of them changes), so a retry after a lost
+// answer finds the file and row it already stored instead of making a copy.
 export async function uploadVideo(academyId: string, studentId: string, videoId: string, input: VideoInput): Promise<void> {
   const contentType = mimeTypeOf(input.file)
   const extension = EXTENSIONS[contentType]
   if (!extension) throw new Error('Unsupported video format')
   if (input.file.size > MAX_VIDEO_BYTES) throw new Error('Video too large')
   const path = `${academyId}/${studentId}/${videoId}.${extension}`
+  // A file with no type would be sent as application/octet-stream, which the
+  // bucket refuses: give it the type found from its name.
+  const body = input.file.type ? input.file : new Blob([input.file], { type: contentType })
 
-  const upload = await supabase.storage.from(BUCKET).upload(path, input.file, { contentType, upsert: false })
-  // "Already exists": an earlier attempt of this same form stored the file.
+  const upload = await supabase.storage.from(BUCKET).upload(path, body, { contentType, upsert: false })
+  // "Already exists": an earlier attempt with this same id stored the file.
   if (upload.error && !/already exists|duplicate/i.test(upload.error.message)) throw upload.error
 
   const { error } = await supabase.from('student_videos').insert({
@@ -99,11 +102,20 @@ export async function uploadVideo(academyId: string, studentId: string, videoId:
   if (error.code === '23505' && error.message.includes('student_videos_pkey')) {
     const { data } = await supabase
       .from('student_videos')
-      .select('storage_path')
+      .select('storage_path, title, recorded_on, size_bytes')
       .eq('academy_id', academyId)
       .eq('id', videoId)
       .maybeSingle()
-    if ((data as { storage_path: string } | null)?.storage_path === path) return
+    const stored = data as { storage_path: string; title: string; recorded_on: string; size_bytes: number } | null
+    if (
+      stored &&
+      stored.storage_path === path &&
+      stored.title === input.title &&
+      stored.recorded_on === input.recordedOn &&
+      stored.size_bytes === input.file.size
+    ) {
+      return
+    }
   }
   throw error
 }
@@ -120,18 +132,31 @@ export async function getVideoUrls(paths: string[]): Promise<Map<string, string>
   return urls
 }
 
-// Owners only. The row goes first so the list never shows a video without
-// its file; a file left behind by a failed removal is only wasted space.
+// Owners only. The file goes first: if its removal fails nothing changes, and
+// if the row then fails to go the list shows a video with no file, which the
+// owner can delete again. The path comes from the row itself.
 export async function deleteVideo(academyId: string, studentId: string, videoId: string): Promise<void> {
+  const { data: found, error: findError } = await supabase
+    .from('student_videos')
+    .select('storage_path')
+    .eq('academy_id', academyId)
+    .eq('student_id', studentId)
+    .eq('id', videoId)
+    .maybeSingle()
+  if (findError) throw findError
+  const path = (found as { storage_path: string } | null)?.storage_path
+  if (!path) throw new Error('Video not found')
+
+  const removal = await supabase.storage.from(BUCKET).remove([path])
+  if (removal.error) throw removal.error
+
   const { data, error } = await supabase
     .from('student_videos')
     .delete()
     .eq('academy_id', academyId)
     .eq('student_id', studentId)
     .eq('id', videoId)
-    .select('storage_path')
+    .select('id')
   if (error) throw error
-  const rows = (data ?? []) as { storage_path: string }[]
-  if (rows.length === 0) throw new Error('permission denied: video not deleted')
-  await supabase.storage.from(BUCKET).remove(rows.map((row) => row.storage_path))
+  if (!data || data.length === 0) throw new Error('permission denied: video not deleted')
 }

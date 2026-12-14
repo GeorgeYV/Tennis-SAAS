@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { useSession } from '@/app/useSession'
 import { ConfirmButton } from '@/components/common/ConfirmButton'
+import { StudentFamilySection } from '@/components/family/StudentFamilySection'
 import { StudentEvaluations } from '@/components/evaluations/StudentEvaluations'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { StudentMatches } from '@/components/matches/StudentMatches'
@@ -130,6 +131,7 @@ export function StudentDetail({ studentId }: { studentId: string }) {
       {!editing && <StudentMatches academyId={academyId} studentId={studentId} canCreate={student.isActive} />}
       {!editing && <StudentVideos academyId={academyId} studentId={studentId} canCreate={student.isActive} />}
       {!editing && <StudentNotes academyId={academyId} studentId={studentId} canWrite={student.isActive} />}
+      {!editing && <StudentFamilySection academyId={academyId} studentId={studentId} canInvite={student.isActive} />}
 
       {isOwner && !editing && (
         <div className="mt-8 flex flex-col gap-3">

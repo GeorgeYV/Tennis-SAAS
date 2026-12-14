@@ -64,11 +64,11 @@ export function JoinAcademyForm({ onSubmit }: JoinAcademyFormProps) {
           disabled={submitting}
           required
         />
-        <p className="text-sm text-muted-foreground">Así te verá el director de la academia.</p>
+        <p className="text-sm text-muted-foreground">Así te verán en la academia. Si eres padre o madre, escribe tu nombre, no el del alumno.</p>
       </div>
 
       <div className="flex flex-col gap-2">
-        <Label htmlFor="join-code">Código de invitación</Label>
+        <Label htmlFor="join-code">Código de la academia</Label>
         <Input
           id="join-code"
           value={code}

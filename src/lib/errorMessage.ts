@@ -9,7 +9,8 @@ export function toSpanishError(error: unknown): string {
   if (message.includes('exceeded the maximum allowed size')) return 'El archivo es demasiado grande (imágenes: máximo 2 MB; videos: máximo 50 MB).'
   if (message.includes('mime type')) return 'Formato no permitido. Imágenes: PNG, JPG o WebP. Videos: MP4, MOV, WebM o 3GP.'
   if (message.includes('courts_academy_name_idx')) return 'Ya existe una cancha con ese nombre.'
-  if (message.includes('Invalid or expired invitation')) return 'El código no es válido, ya se usó o caducó. Pide uno nuevo al director.'
+  if (message.includes('Invalid or expired invitation')) return 'El código no es válido, ya se usó o caducó. Pide uno nuevo a la academia.'
+  if (message.includes('Student already linked')) return 'Tu cuenta ya está vinculada a ese alumno.'
   if (message.includes('Already a member')) return 'Ya perteneces a esa academia.'
   if (message.includes('Already in an academy')) return 'Tu cuenta ya pertenece a una academia.'
   if (message.includes('membership check failed'))

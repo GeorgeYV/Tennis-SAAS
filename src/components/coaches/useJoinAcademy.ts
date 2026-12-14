@@ -2,12 +2,12 @@ import { useCallback } from 'react'
 import { useNavigate } from 'react-router'
 
 import { useSession } from '@/app/useSession'
-import { acceptInvitation } from '@/services/coaches'
+import { joinWithCode } from '@/services/family'
 
 import type { JoinAcademyValues } from './JoinAcademyForm'
 import { MembershipCheckError } from '@/lib/membershipCheckError'
 
-// Redeems an invitation code and opens the academy.
+// Redeems a coach invitation or a family code and opens the academy.
 // If the answer is lost, the server may still have saved the join: reload
 // the membership, and if one exists the route guard moves the user into the
 // app. If even that fails, throw MembershipCheckError so the form offers a
@@ -19,7 +19,7 @@ export function useJoinAcademy() {
   return useCallback(
     async ({ code, displayName }: JoinAcademyValues) => {
       try {
-        await acceptInvitation(code, displayName)
+        await joinWithCode(code, displayName)
       } catch (err) {
         try {
           await refreshMembership()

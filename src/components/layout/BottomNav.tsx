@@ -1,15 +1,18 @@
 import { NavLink } from 'react-router'
 
+import { useSession } from '@/app/useSession'
 import { cn } from '@/lib/utils'
-import { navItems } from './navItems'
+import { navItemsFor } from './navItems'
 
 export function BottomNav() {
+  const { membership } = useSession()
+  const navItems = navItemsFor(membership?.role)
   return (
     <nav
       aria-label="Navegación principal"
       className="fixed inset-x-0 bottom-0 z-50 border-t-2 bg-background pb-[env(safe-area-inset-bottom)]"
     >
-      <ul className="mx-auto grid max-w-3xl grid-cols-4">
+      <ul className={cn('mx-auto grid max-w-3xl', navItems.length === 4 ? 'grid-cols-4' : 'grid-cols-2')}>
         {navItems.map(({ to, label, icon: Icon }) => (
           <li key={to}>
             <NavLink

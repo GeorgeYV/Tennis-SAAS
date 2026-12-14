@@ -78,6 +78,9 @@ set search_path = ''
 as $$
 begin
   loop
+    -- Two inserts of the same candidate at once wait here, so the second
+    -- one sees the first one's committed row and draws a new code.
+    perform pg_advisory_xact_lock(hashtext('access_code:' || new.code));
     exit when not exists (select 1 from public.academy_invitations i where i.code = new.code and tg_table_name <> 'academy_invitations')
       and not exists (select 1 from public.student_access_codes c where c.code = new.code and tg_table_name <> 'student_access_codes');
     new.code := upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 12));

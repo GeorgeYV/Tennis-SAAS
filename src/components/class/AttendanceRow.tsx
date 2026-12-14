@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils'
 import type { AttendanceStatus } from '@/services/attendance'
-import type { Student } from '@/services/students'
+import type { StudentName } from '@/services/students'
 
 const OPTIONS: { status: AttendanceStatus; label: string; active: string }[] = [
   { status: 'present', label: 'Presente', active: 'border-green-700 bg-green-700 text-white' },
@@ -9,13 +9,13 @@ const OPTIONS: { status: AttendanceStatus; label: string; active: string }[] = [
 ]
 
 type AttendanceRowProps = {
-  student: Student
+  student: StudentName
   status: AttendanceStatus | undefined
   saving: boolean
   onChange: (status: AttendanceStatus) => void
 }
 
-function initials(student: Student): string {
+function initials(student: StudentName): string {
   return `${student.firstName.charAt(0)}${student.lastName.charAt(0)}`.toUpperCase()
 }
 

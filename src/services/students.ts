@@ -80,6 +80,22 @@ export async function listStudents(academyId: string): Promise<Student[]> {
     )
 }
 
+// Only what the attendance roster needs: no contact details or notes.
+export type StudentName = { id: string; firstName: string; lastName: string; isActive: boolean }
+
+export async function listStudentNames(academyId: string): Promise<StudentName[]> {
+  const { data, error } = await supabase
+    .from('students')
+    .select('id, first_name, last_name, is_active')
+    .eq('academy_id', academyId)
+  if (error) throw error
+  return (data as { id: string; first_name: string; last_name: string; is_active: boolean }[])
+    .map((r) => ({ id: r.id, firstName: r.first_name, lastName: r.last_name, isActive: r.is_active }))
+    .sort(
+      (a, b) => nameCollator.compare(a.lastName, b.lastName) || nameCollator.compare(a.firstName, b.firstName),
+    )
+}
+
 export const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
 // Returns null when the student does not exist, is not visible to the user,

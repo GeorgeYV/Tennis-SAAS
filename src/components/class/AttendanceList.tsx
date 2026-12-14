@@ -3,13 +3,13 @@ import { useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { toSpanishError } from '@/lib/errorMessage'
 import { listAttendance, setAttendance, type AttendanceStatus } from '@/services/attendance'
-import type { Student } from '@/services/students'
+import type { StudentName } from '@/services/students'
 
 import { AttendanceRow } from './AttendanceRow'
 
 type AttendanceListProps = {
   sessionId: string
-  students: Student[]
+  students: StudentName[]
   initial: Map<string, AttendanceStatus>
 }
 

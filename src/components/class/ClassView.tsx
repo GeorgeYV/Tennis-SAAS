@@ -11,14 +11,14 @@ import { cn } from '@/lib/utils'
 import { listAttendance, type AttendanceStatus } from '@/services/attendance'
 import { listDrills, type Drill } from '@/services/drills'
 import { getSession, type TrainingSession } from '@/services/sessions'
-import { listStudents, type Student } from '@/services/students'
+import { listStudentNames, type StudentName } from '@/services/students'
 
 import { AttendanceList } from './AttendanceList'
 import { DayPlan } from './DayPlan'
 
 type Loaded = {
   session: TrainingSession | null
-  students: Student[]
+  students: StudentName[]
   attendance: Map<string, AttendanceStatus>
   drills: Drill[]
 }
@@ -37,7 +37,7 @@ export function ClassView({ sessionId }: { sessionId: string }) {
 
   useEffect(() => {
     let cancelled = false
-    Promise.all([getSession(academyId, sessionId), listStudents(academyId), listAttendance(sessionId), listDrills(academyId)])
+    Promise.all([getSession(academyId, sessionId), listStudentNames(academyId), listAttendance(sessionId), listDrills(academyId)])
       .then(([session, students, attendance, drills]) => {
         if (cancelled) return
         setData({ session, students, attendance, drills })

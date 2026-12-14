@@ -111,6 +111,9 @@ export function SessionDetail({ sessionId }: { sessionId: string }) {
           ) : (
             <>
               <p className="text-lg">{details.join(' · ')}</p>
+              <Button className="min-h-12 text-lg" onClick={() => navigate(`/clase/${current.id}`)} disabled={busy}>
+                Pasar asistencia
+              </Button>
               <div className="flex flex-col gap-2 sm:flex-row">
                 <Button variant="outline" className="sm:flex-1" onClick={() => setEditing(true)} disabled={busy}>
                   Editar fecha, hora o cancha

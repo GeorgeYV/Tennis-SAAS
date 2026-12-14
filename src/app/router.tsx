@@ -10,9 +10,11 @@ import { EvaluationPage } from '@/pages/EvaluationPage'
 import { GroupDetailPage } from '@/pages/GroupDetailPage'
 import { GroupsPage } from '@/pages/GroupsPage'
 import { LoginPage } from '@/pages/LoginPage'
+import { MatchPage } from '@/pages/MatchPage'
 import { NewDrillPage } from '@/pages/NewDrillPage'
 import { NewEvaluationPage } from '@/pages/NewEvaluationPage'
 import { NewGroupPage } from '@/pages/NewGroupPage'
+import { NewMatchPage } from '@/pages/NewMatchPage'
 import { NewSessionPage } from '@/pages/NewSessionPage'
 import { NewStudentPage } from '@/pages/NewStudentPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
@@ -48,6 +50,8 @@ export const router = createBrowserRouter([
       { path: 'alumnos/:studentId', element: <StudentDetailPage /> },
       { path: 'alumnos/:studentId/evaluaciones/nueva', element: <NewEvaluationPage /> },
       { path: 'alumnos/:studentId/evaluaciones/:evaluationId', element: <EvaluationPage /> },
+      { path: 'alumnos/:studentId/partidos/nuevo', element: <NewMatchPage /> },
+      { path: 'alumnos/:studentId/partidos/:matchId', element: <MatchPage /> },
       { path: 'alumnos/grupos', element: <GroupsPage /> },
       { path: 'alumnos/grupos/nuevo', element: <NewGroupPage /> },
       { path: 'alumnos/grupos/:groupId', element: <GroupDetailPage /> },

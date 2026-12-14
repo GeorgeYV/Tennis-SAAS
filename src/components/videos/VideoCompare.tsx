@@ -68,20 +68,34 @@ export function VideoCompare({ studentId }: { studentId: string }) {
     }
   }
 
-  // "Reproducir" plays both clips together: they start only once both can
-  // play, and if one stops to load, the other waits for it.
+  // "Reproducir" plays both clips together. play() is called inside the tap
+  // (Safari only allows sound after a tap); if one clip then stops to load,
+  // the other waits for it and both resume once both can play.
   const together = useRef(false)
+  const [playBlocked, setPlayBlocked] = useState(false)
+
+  function playClips() {
+    both((video) =>
+      void video.play().catch((err: unknown) => {
+        // The browser refused to start: ask for another tap.
+        if (err instanceof DOMException && err.name === 'NotAllowedError') {
+          together.current = false
+          setPlayBlocked(true)
+        }
+      }),
+    )
+  }
 
   function startIfReady() {
     const clips = [beforeRef.current, afterRef.current]
     if (!together.current || clips.some((video) => !video || video.readyState < HTMLMediaElement.HAVE_FUTURE_DATA)) return
-    both((video) => void video.play().catch(() => undefined))
+    playClips()
   }
 
   function playBoth() {
     together.current = true
-    both((video) => video.pause())
-    startIfReady()
+    setPlayBlocked(false)
+    playClips()
   }
 
   function stopBoth(restart: boolean) {
@@ -90,6 +104,12 @@ export function VideoCompare({ studentId }: { studentId: string }) {
       video.pause()
       if (restart) video.currentTime = 0
     })
+  }
+
+  // A new clip starts from 0, so the pair is no longer aligned: stop both.
+  function select(setter: (id: string) => void, id: string) {
+    stopBoth(true)
+    setter(id)
   }
 
   function handleWaiting(stalled: HTMLVideoElement) {
@@ -104,6 +124,8 @@ export function VideoCompare({ studentId }: { studentId: string }) {
     const last = renewedAt.current.get(path) ?? 0
     if (Date.now() - last < 60_000) return
     renewedAt.current.set(path, Date.now())
+    // The renewed clip restarts from 0: restart both to keep them aligned.
+    stopBoth(true)
     getVideoUrls([path])
       .then((fresh) => {
         const url = fresh.get(path)
@@ -138,7 +160,7 @@ export function VideoCompare({ studentId }: { studentId: string }) {
           videos={videos}
           selected={before}
           url={before ? urls.get(before.storagePath) : undefined}
-          onSelect={setBeforeId}
+          onSelect={(id) => select(setBeforeId, id)}
           videoRef={beforeRef}
           {...paneEvents}
         />
@@ -148,12 +170,17 @@ export function VideoCompare({ studentId }: { studentId: string }) {
           videos={videos}
           selected={after}
           url={after ? urls.get(after.storagePath) : undefined}
-          onSelect={setAfterId}
+          onSelect={(id) => select(setAfterId, id)}
           videoRef={afterRef}
           {...paneEvents}
         />
       </div>
 
+      {playBlocked && (
+        <p role="alert" className="rounded-md border-2 p-3 font-semibold">
+          El navegador no dejó empezar los videos. Toca «Reproducir» otra vez.
+        </p>
+      )}
       <div className="grid grid-cols-3 gap-2">
         <Button size="lg" onClick={playBoth}>
           Reproducir

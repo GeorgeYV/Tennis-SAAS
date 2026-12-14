@@ -29,7 +29,7 @@ export function EvaluationDetail({ studentId, evaluationId }: EvaluationDetailPr
   const isOwner = membership?.role === 'owner'
   const [evaluation, setEvaluation] = useState<Loaded>(undefined)
   const [loadError, setLoadError] = useState<string | null>(null)
-  const [deleteError, setDeleteError] = useState<string | null>(null)
+  const [notice, setNotice] = useState<string | null>(null)
   const [deleting, setDeleting] = useState(false)
   const studentPath = `/alumnos/${studentId}`
 
@@ -73,8 +73,10 @@ export function EvaluationDetail({ studentId, evaluationId }: EvaluationDetailPr
       // was lost. If it is now published, show it read-only; if it is still a
       // draft, the form keeps the edits and shows the error for a retry.
       const stored = await getEvaluation(academyId, evaluationId).catch(() => null)
-      if (stored?.isPublished) {
+      if (stored?.isPublished && stored.studentId === studentId) {
         setEvaluation(stored)
+        // It may have been published by someone else first: say so.
+        setNotice('Esta evaluación ya está publicada. Revisa que tenga tus últimos cambios.')
         return
       }
       throw err
@@ -83,7 +85,7 @@ export function EvaluationDetail({ studentId, evaluationId }: EvaluationDetailPr
   }
 
   async function handleDelete() {
-    setDeleteError(null)
+    setNotice(null)
     setDeleting(true)
     try {
       await deleteEvaluation(academyId, studentId, evaluationId, shownAsPublished)
@@ -92,11 +94,11 @@ export function EvaluationDetail({ studentId, evaluationId }: EvaluationDetailPr
       // Show the current state (e.g. it was published meanwhile) before
       // any new decision.
       const stored = await getEvaluation(academyId, evaluationId).catch(() => undefined)
-      if (stored && stored.isPublished !== shownAsPublished) {
+      if (stored && stored.studentId === studentId && stored.isPublished !== shownAsPublished) {
         setEvaluation(stored)
-        setDeleteError('Esta evaluación cambió mientras la veías: revisa su estado actual antes de eliminarla.')
+        setNotice('Esta evaluación cambió mientras la veías: revisa su estado actual antes de eliminarla.')
       } else {
-        setDeleteError(toSpanishError(err))
+        setNotice(toSpanishError(err))
       }
       setDeleting(false)
     }
@@ -121,12 +123,12 @@ export function EvaluationDetail({ studentId, evaluationId }: EvaluationDetailPr
         </CardContent>
       </Card>
 
-      {(canDelete || deleteError) && (
+      {(canDelete || notice) && (
         <div className="mt-4 flex flex-col gap-3">
-          {/* Shown even when deleting is no longer allowed, to explain why. */}
-          {deleteError && (
+          {/* Shown even when deleting is not allowed: it explains a state change. */}
+          {notice && (
             <p role="alert" className="rounded-md border-2 border-destructive p-3 font-semibold text-destructive">
-              {deleteError}
+              {notice}
             </p>
           )}
           {canDelete && (

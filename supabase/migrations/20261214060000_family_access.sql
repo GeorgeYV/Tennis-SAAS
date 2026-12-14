@@ -67,6 +67,37 @@ revoke all on public.student_access_codes from anon, authenticated;
 grant select, delete on public.student_access_codes to authenticated;
 grant insert (academy_id, student_id) on public.student_access_codes to authenticated;
 
+-- Coach and student codes share one input in the app, so a code must never
+-- exist in both tables. Both tables draw a fresh code while the generated
+-- one is already used by the other table (48-bit codes, so this is rare).
+create or replace function public.ensure_code_not_shared()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  loop
+    exit when not exists (select 1 from public.academy_invitations i where i.code = new.code and tg_table_name <> 'academy_invitations')
+      and not exists (select 1 from public.student_access_codes c where c.code = new.code and tg_table_name <> 'student_access_codes');
+    new.code := upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 12));
+  end loop;
+  return new;
+end;
+$$;
+
+revoke execute on function public.ensure_code_not_shared() from public, anon, authenticated;
+
+drop trigger if exists student_access_codes_ensure_code_not_shared on public.student_access_codes;
+create trigger student_access_codes_ensure_code_not_shared
+  before insert on public.student_access_codes
+  for each row execute function public.ensure_code_not_shared();
+
+drop trigger if exists academy_invitations_ensure_code_not_shared on public.academy_invitations;
+create trigger academy_invitations_ensure_code_not_shared
+  before insert on public.academy_invitations
+  for each row execute function public.ensure_code_not_shared();
+
 -- ---------------------------------------------------------------------------
 -- Family links: which accounts can follow which students
 -- ---------------------------------------------------------------------------

@@ -30,6 +30,10 @@ export function toSpanishError(error: unknown): string {
   if (message.includes('Group is not active')) return 'Ese grupo está archivado. Elige otro.'
   if (message.includes('Session coach must be academy staff')) return 'El entrenador elegido ya no está en la academia.'
   if (message.includes('Session not found')) return 'No encontramos esta sesión. Puede que se haya eliminado.'
+  if (message.includes('attendance_academy_id_session_id_fkey'))
+    return 'Esta sesión ya tiene asistencia registrada y no se puede eliminar.'
+  if (message.includes('Student is not in this group')) return 'Ese alumno ya no está en el grupo.'
+  if (message.includes('Alert not found')) return 'Esta alerta ya fue revisada.'
   if (message.includes('row-level security')) return `Sin permiso para este cambio. (Detalle: ${message})`
   if (message.includes('permission denied')) return `Sin permiso en la base de datos. (Detalle: ${message})`
   // Show the original text so problems can be diagnosed.

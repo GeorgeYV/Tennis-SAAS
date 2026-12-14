@@ -94,6 +94,37 @@ export async function listSessions(
   return (data as SessionRow[]).map(toSession)
 }
 
+// All sessions on one date (YYYY-MM-DD), earliest first.
+export async function listSessionsOn(academyId: string, date: string): Promise<TrainingSession[]> {
+  const { data, error } = await supabase
+    .from('training_sessions')
+    .select(SESSION_COLUMNS)
+    .eq('academy_id', academyId)
+    .eq('session_date', date)
+    .order('start_time')
+  if (error) throw error
+  return (data as SessionRow[]).map(toSession)
+}
+
+// The session of a group at a date and start time, if it exists.
+export async function findSessionAt(
+  academyId: string,
+  groupId: string,
+  date: string,
+  startTime: string,
+): Promise<TrainingSession | null> {
+  const { data, error } = await supabase
+    .from('training_sessions')
+    .select(SESSION_COLUMNS)
+    .eq('academy_id', academyId)
+    .eq('group_id', groupId)
+    .eq('session_date', date)
+    .eq('start_time', startTime)
+    .maybeSingle()
+  if (error) throw error
+  return data ? toSession(data as SessionRow) : null
+}
+
 // Returns null when the session does not exist, is not visible, or the id is
 // not a valid uuid (e.g. a mistyped URL).
 export async function getSession(academyId: string, sessionId: string): Promise<TrainingSession | null> {

@@ -17,6 +17,7 @@ import { NewGroupPage } from '@/pages/NewGroupPage'
 import { NewMatchPage } from '@/pages/NewMatchPage'
 import { NewSessionPage } from '@/pages/NewSessionPage'
 import { NewStudentPage } from '@/pages/NewStudentPage'
+import { NewVideoPage } from '@/pages/NewVideoPage'
 import { NotFoundPage } from '@/pages/NotFoundPage'
 import { SessionDetailPage } from '@/pages/SessionDetailPage'
 import { SettingsPage } from '@/pages/SettingsPage'
@@ -24,6 +25,7 @@ import { StudentDetailPage } from '@/pages/StudentDetailPage'
 import { StudentsPage } from '@/pages/StudentsPage'
 import { TodayPage } from '@/pages/TodayPage'
 import { TrainingsPage } from '@/pages/TrainingsPage'
+import { VideoComparePage } from '@/pages/VideoComparePage'
 
 export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
@@ -52,6 +54,8 @@ export const router = createBrowserRouter([
       { path: 'alumnos/:studentId/evaluaciones/:evaluationId', element: <EvaluationPage /> },
       { path: 'alumnos/:studentId/partidos/nuevo', element: <NewMatchPage /> },
       { path: 'alumnos/:studentId/partidos/:matchId', element: <MatchPage /> },
+      { path: 'alumnos/:studentId/videos/nuevo', element: <NewVideoPage /> },
+      { path: 'alumnos/:studentId/videos/comparar', element: <VideoComparePage />, handle: { wide: true } },
       { path: 'alumnos/grupos', element: <GroupsPage /> },
       { path: 'alumnos/grupos/nuevo', element: <NewGroupPage /> },
       { path: 'alumnos/grupos/:groupId', element: <GroupDetailPage /> },

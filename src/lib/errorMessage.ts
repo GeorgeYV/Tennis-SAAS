@@ -6,8 +6,8 @@ export function toSpanishError(error: unknown): string {
   if (message.includes('User already registered')) return 'Ya existe una cuenta con ese correo. Inicia sesión.'
   if (message.includes('Password should be')) return 'La contraseña debe tener al menos 6 caracteres.'
   if (message.includes('rate limit')) return 'Demasiados intentos. Espera unos minutos y vuelve a probar.'
-  if (message.includes('exceeded the maximum allowed size')) return 'La imagen es demasiado grande (máximo 2 MB).'
-  if (message.includes('mime type')) return 'Formato no permitido. Usa PNG, JPG o WebP.'
+  if (message.includes('exceeded the maximum allowed size')) return 'El archivo es demasiado grande (imágenes: máximo 2 MB; videos: máximo 50 MB).'
+  if (message.includes('mime type')) return 'Formato no permitido. Imágenes: PNG, JPG o WebP. Videos: MP4, MOV, WebM o 3GP.'
   if (message.includes('courts_academy_name_idx')) return 'Ya existe una cancha con ese nombre.'
   if (message.includes('Invalid or expired invitation')) return 'El código no es válido, ya se usó o caducó. Pide uno nuevo al director.'
   if (message.includes('Already a member')) return 'Ya perteneces a esa academia.'
@@ -45,6 +45,10 @@ export function toSpanishError(error: unknown): string {
   if (message.includes('match not deleted')) return 'Solo quien registró el partido o el director pueden eliminarlo.'
   if (message.includes('matches_sets_check') || message.includes('matches_ending_sets_check'))
     return 'Revisa el marcador: hasta 5 sets, y sin sets solo si fue W.O.'
+  if (message.includes('Unsupported video format')) return 'Formato no permitido. Usa un video MP4, MOV, WebM o 3GP.'
+  if (message.includes('Video too large')) return 'El video pesa más de 50 MB. Recórtalo o grábalo más corto.'
+  if (message.includes('Video not found')) return 'No encontramos este video. Puede que ya se haya eliminado.'
+  if (message.includes('video not deleted')) return 'Solo el director puede eliminar videos.'
   if (message.includes('row-level security')) return `Sin permiso para este cambio. (Detalle: ${message})`
   if (message.includes('permission denied')) return `Sin permiso en la base de datos. (Detalle: ${message})`
   // Show the original text so problems can be diagnosed.

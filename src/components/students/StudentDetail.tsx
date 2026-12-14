@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { useSession } from '@/app/useSession'
 import { ConfirmButton } from '@/components/common/ConfirmButton'
+import { StudentEvaluations } from '@/components/evaluations/StudentEvaluations'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -122,8 +123,10 @@ export function StudentDetail({ studentId }: { studentId: string }) {
         </CardContent>
       </Card>
 
+      {!editing && <StudentEvaluations academyId={academyId} studentId={studentId} canCreate={student.isActive} />}
+
       {isOwner && !editing && (
-        <div className="mt-4 flex flex-col gap-3">
+        <div className="mt-8 flex flex-col gap-3">
           {actionError && (
             <p role="alert" className="rounded-md border-2 border-destructive p-3 font-semibold text-destructive">
               {actionError}

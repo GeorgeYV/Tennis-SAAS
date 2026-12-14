@@ -10,6 +10,7 @@ export type Academy = {
 }
 
 export type Membership = {
+  id: string
   role: AcademyRole
   academy: Academy
 }
@@ -42,7 +43,7 @@ function toAcademy(row: AcademyRow): Academy {
 export async function getMyMembership(userId: string): Promise<Membership | null> {
   const { data, error } = await supabase
     .from('memberships')
-    .select('role, academy:academies (id, name, logo_path, primary_color)')
+    .select('id, role, academy:academies (id, name, logo_path, primary_color)')
     .eq('user_id', userId)
     .order('created_at', { ascending: true })
     .limit(1)
@@ -51,7 +52,7 @@ export async function getMyMembership(userId: string): Promise<Membership | null
   if (!data || !data.academy) return null
 
   const academy = (Array.isArray(data.academy) ? data.academy[0] : data.academy) as AcademyRow
-  return { role: data.role as AcademyRole, academy: toAcademy(academy) }
+  return { id: data.id as string, role: data.role as AcademyRole, academy: toAcademy(academy) }
 }
 
 export async function createAcademy(input: BrandingInput): Promise<Academy> {

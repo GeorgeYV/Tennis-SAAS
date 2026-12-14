@@ -88,8 +88,10 @@ export function tagLabel(key: string): string {
 
 const dateFormat = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 
+// Falls back to the raw text so one odd date never breaks the page.
 export function formatEvaluationDate(isoDate: string): string {
-  return dateFormat.format(new Date(isoDate))
+  const date = new Date(isoDate)
+  return Number.isNaN(date.getTime()) ? isoDate : dateFormat.format(date)
 }
 
 // Today's date in the user's time zone, as YYYY-MM-DD.

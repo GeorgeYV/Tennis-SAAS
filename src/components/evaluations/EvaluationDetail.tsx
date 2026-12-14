@@ -63,6 +63,7 @@ export function EvaluationDetail({ studentId, evaluationId }: EvaluationDetailPr
   if (loadError) return <LoadError message={loadError} onRetry={retry} />
   if (evaluation === undefined) return <p className="text-muted-foreground">Cargando evaluación…</p>
   if (evaluation === null) return <p className="rounded-lg border-2 p-4">No encontramos esta evaluación.</p>
+  const shownAsPublished = evaluation.isPublished
 
   async function handleSave(values: EvaluationInput) {
     try {
@@ -85,10 +86,18 @@ export function EvaluationDetail({ studentId, evaluationId }: EvaluationDetailPr
     setDeleteError(null)
     setDeleting(true)
     try {
-      await deleteEvaluation(academyId, evaluationId)
+      await deleteEvaluation(academyId, evaluationId, shownAsPublished)
       navigate(studentPath, { replace: true })
     } catch (err) {
-      setDeleteError(toSpanishError(err))
+      // Show the current state (e.g. it was published meanwhile) before
+      // any new decision.
+      const stored = await getEvaluation(academyId, evaluationId).catch(() => undefined)
+      if (stored && stored.isPublished !== shownAsPublished) {
+        setEvaluation(stored)
+        setDeleteError('Esta evaluación cambió mientras la veías: revisa su estado actual antes de eliminarla.')
+      } else {
+        setDeleteError(toSpanishError(err))
+      }
       setDeleting(false)
     }
   }

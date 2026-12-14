@@ -119,6 +119,8 @@ export async function createEvaluation(
   if (!error) return
   if (error.code === '23505' && error.message.includes('evaluations_pkey')) {
     const existing = await getEvaluation(academyId, evaluationId)
+    // Only an earlier attempt of this same form counts (same student).
+    if (existing && existing.studentId !== studentId) throw error
     // Already published by the earlier attempt: a success only if nothing
     // changed since, because a published evaluation cannot be edited.
     if (existing?.isPublished) {
@@ -157,12 +159,15 @@ export async function updateEvaluation(academyId: string, evaluationId: string, 
 }
 
 // Coaches may delete drafts; owners may delete any evaluation.
-export async function deleteEvaluation(academyId: string, evaluationId: string): Promise<void> {
+// isPublished is the state the user saw: if someone published the draft in
+// the meantime, nothing is deleted and the caller reloads.
+export async function deleteEvaluation(academyId: string, evaluationId: string, isPublished: boolean): Promise<void> {
   const { data, error } = await supabase
     .from('evaluations')
     .delete()
     .eq('academy_id', academyId)
     .eq('id', evaluationId)
+    .eq('is_published', isPublished)
     .select('id')
   if (error) throw error
   if (!data || data.length === 0) throw new Error('permission denied: evaluation not deleted')

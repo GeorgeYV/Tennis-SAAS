@@ -10,7 +10,8 @@ create table public.evaluations (
   id uuid primary key default gen_random_uuid(),
   academy_id uuid not null references public.academies (id) on delete cascade,
   student_id uuid not null,
-  evaluated_on date not null default current_date check (evaluated_on > date '2000-01-01'),
+  evaluated_on date not null default current_date
+    check (evaluated_on between date '2000-01-01' and date '2100-12-31'),
   -- Strokes, 1 (needs a lot of work) to 5 (excellent). Null = not rated.
   forehand smallint check (forehand between 1 and 5),
   backhand smallint check (backhand between 1 and 5),

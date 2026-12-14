@@ -67,14 +67,16 @@ export function AttendanceList({ sessionId, students, initial }: AttendanceListP
     setSaving(new Set(pending.current))
     const results = await Promise.allSettled(ids.map((id) => setAttendance(sessionId, id, 'present', true)))
     const failed = results.find((r) => r.status === 'rejected')
+    if (failed) setError(toSpanishError(failed.reason))
     try {
       const fresh = await listAttendance(sessionId)
       setMarks(fresh)
       ids.forEach((id) => uncertain.current.delete(id))
-    } catch (err) {
-      setError(toSpanishError(err))
+    } catch {
+      // Some marks may be saved but not shown: the next tap is always sent.
+      ids.forEach((id) => uncertain.current.add(id))
+      setError('No se pudo actualizar la lista. Recarga la página para ver las marcas guardadas.')
     }
-    if (failed) setError(toSpanishError(failed.reason))
     ids.forEach((id) => pending.current.delete(id))
     setSaving(new Set(pending.current))
     setBulkBusy(false)

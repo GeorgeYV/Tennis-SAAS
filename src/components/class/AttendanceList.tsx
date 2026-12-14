@@ -34,7 +34,7 @@ export function AttendanceList({ sessionId, students, initial }: AttendanceListP
   }
 
   async function mark(studentId: string, status: AttendanceStatus) {
-    if (pending.current.has(studentId)) return
+    if (bulkBusy || pending.current.has(studentId)) return
     const previous = marks.get(studentId)
     if (previous === status && !uncertain.current.has(studentId)) return
     setError(null)
@@ -58,7 +58,8 @@ export function AttendanceList({ sessionId, students, initial }: AttendanceListP
   }
 
   // Marks only students that nobody has marked yet (checked by the
-  // database), then reloads every mark from the server.
+  // database), then reloads every mark from the server. All rows are
+  // locked meanwhile, so the reload can't overwrite a newer tap.
   async function markRestPresent(ids: string[]) {
     setError(null)
     setBulkBusy(true)
@@ -93,7 +94,7 @@ export function AttendanceList({ sessionId, students, initial }: AttendanceListP
         {unmarked.length > 0 ? ` · Sin marcar ${unmarked.length}` : ''}
       </p>
       {unmarked.length > 0 && (
-        <Button variant="outline" disabled={bulkBusy} onClick={() => void markRestPresent(unmarked.map((s) => s.id))}>
+        <Button variant="outline" disabled={bulkBusy || saving.size > 0} onClick={() => void markRestPresent(unmarked.map((s) => s.id))}>
           {bulkBusy ? 'Guardando…' : `Marcar los ${unmarked.length} sin marcar como presentes`}
         </Button>
       )}
@@ -108,7 +109,7 @@ export function AttendanceList({ sessionId, students, initial }: AttendanceListP
             key={student.id}
             student={student}
             status={marks.get(student.id)}
-            saving={saving.has(student.id)}
+            saving={bulkBusy || saving.has(student.id)}
             onChange={(status) => void mark(student.id, status)}
           />
         ))}

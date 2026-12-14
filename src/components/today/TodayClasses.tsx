@@ -12,7 +12,7 @@ import { toSpanishError } from '@/lib/errorMessage'
 import { createSession, findSessionAt, listSessionsOn, type TrainingSession } from '@/services/sessions'
 
 import { ClassCard } from './ClassCard'
-import { buildTodayClasses, type TodayClass } from './todayClasses'
+import { buildTodayClasses, type TodayClass } from './buildTodayClasses'
 
 // Today's classes from planned sessions and the groups' weekly schedules.
 // Coaches see their own classes first, with a switch to see all of them.

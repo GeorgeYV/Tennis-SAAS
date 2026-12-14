@@ -2,7 +2,7 @@ import { Play } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 
-import type { TodayClass } from './todayClasses'
+import type { TodayClass } from './buildTodayClasses'
 
 type ClassCardProps = {
   item: TodayClass

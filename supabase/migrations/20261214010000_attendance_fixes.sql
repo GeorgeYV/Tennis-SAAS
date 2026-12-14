@@ -47,7 +47,7 @@ $$;
 --    by "mark the rest present", so it never overwrites a colleague's mark).
 drop function if exists public.set_attendance(uuid, uuid, public.attendance_status);
 
-create function public.set_attendance(
+create or replace function public.set_attendance(
   p_session_id uuid,
   p_student_id uuid,
   p_status public.attendance_status,
@@ -79,6 +79,14 @@ begin
     select 1 from public.attendance a where a.session_id = p_session_id and a.student_id = p_student_id
   )
   on conflict (session_id, student_id) do nothing;
+
+  -- A bulk insert may have added the row after the first update: a manual
+  -- mark must still win, so update again.
+  if not p_only_if_unmarked and not found then
+    update public.attendance a
+    set status = p_status
+    where a.session_id = p_session_id and a.student_id = p_student_id and a.status is distinct from p_status;
+  end if;
 end;
 $$;
 

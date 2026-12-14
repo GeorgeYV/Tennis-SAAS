@@ -34,8 +34,13 @@ export function MatchDetail({ studentId, matchId }: MatchDetailProps) {
   const [deleting, setDeleting] = useState(false)
   const studentPath = `/alumnos/${studentId}`
 
+  // Only the newest read may update the screen (reads can finish out of order).
+  const requestId = useRef(0)
+
   const load = useCallback(
-    (isCurrent: () => boolean = () => true) => {
+    (isMounted: () => boolean = () => true) => {
+      const id = ++requestId.current
+      const isCurrent = () => isMounted() && id === requestId.current
       getMatch(academyId, matchId)
         .then((row) => {
           // A match of another student is treated as not found.
@@ -81,6 +86,7 @@ export function MatchDetail({ studentId, matchId }: MatchDetailProps) {
     if (!mounted.current) return
     // Show the saved values at once, so an edit opened before the reload
     // finishes does not start from the old ones.
+    requestId.current++
     setMatch({ ...shown, ...values })
     setEditing(false)
     load(() => mounted.current)

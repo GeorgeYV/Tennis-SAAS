@@ -17,7 +17,8 @@ export function NewMatchPage() {
       </Button>
       <PageHeader title="Registrar partido" />
       <StaffOnly>
-        <NewMatchForm studentId={studentId} />
+        {/* key: another student starts a new form with its own match id. */}
+        <NewMatchForm key={studentId} studentId={studentId} />
       </StaffOnly>
     </>
   )

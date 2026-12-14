@@ -121,19 +121,22 @@ export function EvaluationDetail({ studentId, evaluationId }: EvaluationDetailPr
         </CardContent>
       </Card>
 
-      {canDelete && (
+      {(canDelete || deleteError) && (
         <div className="mt-4 flex flex-col gap-3">
+          {/* Shown even when deleting is no longer allowed, to explain why. */}
           {deleteError && (
             <p role="alert" className="rounded-md border-2 border-destructive p-3 font-semibold text-destructive">
               {deleteError}
             </p>
           )}
-          <ConfirmButton
-            label={evaluation.isPublished ? 'Eliminar evaluación' : 'Eliminar borrador'}
-            confirmLabel="Sí, eliminar"
-            disabled={deleting}
-            onConfirm={() => void handleDelete()}
-          />
+          {canDelete && (
+            <ConfirmButton
+              label={evaluation.isPublished ? 'Eliminar evaluación' : 'Eliminar borrador'}
+              confirmLabel="Sí, eliminar"
+              disabled={deleting}
+              onConfirm={() => void handleDelete()}
+            />
+          )}
         </div>
       )}
     </>

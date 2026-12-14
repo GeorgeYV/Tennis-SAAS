@@ -129,7 +129,10 @@ export function VideoCompare({ studentId }: { studentId: string }) {
     getVideoUrls([path])
       .then((fresh) => {
         const url = fresh.get(path)
-        if (url) setUrls((current) => new Map(current).set(path, url))
+        if (!url) return
+        // Stop again: "Reproducir" may have been tapped while waiting.
+        stopBoth(true)
+        setUrls((current) => new Map(current).set(path, url))
       })
       .catch(() => undefined)
   }

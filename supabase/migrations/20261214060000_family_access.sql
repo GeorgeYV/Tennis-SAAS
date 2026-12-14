@@ -144,7 +144,7 @@ create trigger student_family_links_drop_empty_membership
 --    is already in the same academy can redeem more codes for siblings.
 -- Every invalid code gets the same message so codes cannot be probed.
 -- ---------------------------------------------------------------------------
-create function public.join_with_code(p_code text, p_display_name text default null)
+create or replace function public.join_with_code(p_code text, p_display_name text default null)
 returns uuid
 language plpgsql
 security definer
@@ -161,7 +161,12 @@ begin
     raise exception 'Not authenticated' using errcode = '28000';
   end if;
 
-  if exists (select 1 from public.academy_invitations i where i.code = v_code) then
+  -- Only a pending coach invitation is passed on; a used or expired one falls
+  -- through to the student path and gets the same "invalid" answer.
+  if exists (
+    select 1 from public.academy_invitations i
+    where i.code = v_code and i.used_at is null and i.expires_at > now()
+  ) then
     return public.accept_invitation(v_code, v_name);
   end if;
 

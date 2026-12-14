@@ -130,7 +130,8 @@ export function AttendanceList({ academyId, sessionId, students, initial }: Atte
                 sessionId={sessionId}
                 label={`Nota sobre ${student.firstName}`}
                 onSaved={() => {
-                  setNoteFor(null)
+                  // Close only this student's form, never another one opened meanwhile.
+                  setNoteFor((current) => (current === student.id ? null : current))
                   setNoteSavedFor(student.id)
                 }}
                 onCancel={() => setNoteFor(null)}

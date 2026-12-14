@@ -6,7 +6,7 @@ export type StudentNote = {
   sessionId: string | null
   body: string
   createdBy: string | null
-  // Display name of the author, or null if they are no longer in the academy.
+  // Display name (or role) of the author; null if they left the academy.
   authorName: string | null
   createdAt: string
 }
@@ -29,12 +29,16 @@ export async function listStudentNotes(academyId: string, studentId: string): Pr
       .eq('academy_id', academyId)
       .eq('student_id', studentId)
       .order('created_at', { ascending: false }),
-    supabase.from('memberships').select('user_id, display_name').eq('academy_id', academyId),
+    supabase.from('memberships').select('user_id, display_name, role').eq('academy_id', academyId),
   ])
   if (notes.error) throw notes.error
   if (authors.error) throw authors.error
+  // The owner may have no display name: show their role instead.
   const names = new Map(
-    (authors.data as { user_id: string; display_name: string | null }[]).map((m) => [m.user_id, m.display_name]),
+    (authors.data as { user_id: string; display_name: string | null; role: string }[]).map((m) => [
+      m.user_id,
+      m.display_name || (m.role === 'owner' ? 'Director' : 'Entrenador'),
+    ]),
   )
   return (notes.data as NoteRow[]).map((row) => ({
     id: row.id,

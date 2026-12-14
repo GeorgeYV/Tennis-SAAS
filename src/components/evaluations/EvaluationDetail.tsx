@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 
 import { useSession } from '@/app/useSession'
@@ -52,6 +52,15 @@ export function EvaluationDetail({ studentId, evaluationId }: EvaluationDetailPr
     [academyId, evaluationId, studentId],
   )
 
+  // Lets a slow save or delete skip navigation if the user already left.
+  const mounted = useRef(true)
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
+
   useEffect(() => {
     let cancelled = false
     load(() => !cancelled)
@@ -86,7 +95,7 @@ export function EvaluationDetail({ studentId, evaluationId }: EvaluationDetailPr
       }
       throw err
     }
-    navigate(studentPath, { replace: true })
+    if (mounted.current) navigate(studentPath, { replace: true })
   }
 
   async function handleDelete() {
@@ -94,12 +103,13 @@ export function EvaluationDetail({ studentId, evaluationId }: EvaluationDetailPr
     setDeleting(true)
     try {
       await deleteEvaluation(academyId, studentId, evaluationId, shownAsPublished)
-      navigate(studentPath, { replace: true })
+      if (mounted.current) navigate(studentPath, { replace: true })
     } catch (err) {
       // Show the current state (e.g. it was published meanwhile) before
       // any new decision.
       const stored = await getEvaluation(academyId, evaluationId).catch(() => undefined)
       // Gone: the delete went through even though its answer was lost.
+      if (!mounted.current) return
       if (stored === null) {
         navigate(studentPath, { replace: true })
         return

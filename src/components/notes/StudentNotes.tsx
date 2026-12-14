@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { useSession } from '@/app/useSession'
 import { ConfirmButton } from '@/components/common/ConfirmButton'
@@ -27,8 +27,13 @@ export function StudentNotes({ academyId, studentId, canWrite }: StudentNotesPro
   const [deleteError, setDeleteError] = useState<string | null>(null)
   const [deleting, setDeleting] = useState<string | null>(null)
 
+  // Only the newest request may update the screen.
+  const requestId = useRef(0)
+
   const load = useCallback(
-    (isCurrent: () => boolean = () => true) => {
+    (isMounted: () => boolean = () => true) => {
+      const id = ++requestId.current
+      const isCurrent = () => isMounted() && id === requestId.current
       listStudentNotes(academyId, studentId)
         .then((rows) => {
           if (isCurrent()) {

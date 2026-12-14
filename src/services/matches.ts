@@ -106,7 +106,10 @@ export async function createMatch(academyId: string, matchId: string, studentId:
     .from('matches')
     .insert({ id: matchId, academy_id: academyId, student_id: studentId, ...toRow(input) })
   if (!error) return
-  if (error.code === '23505' && error.message.includes('matches_pkey')) {
+  // A lost answer, then a retry: the id is taken, or the student was
+  // deactivated meanwhile (which blocks new rows but not stored ones).
+  const retried = error.code === '23505' && error.message.includes('matches_pkey')
+  if (retried || error.message.includes('Student is not active')) {
     const existing = await getMatch(academyId, matchId)
     // Only an earlier attempt of this same form counts (same student).
     if (existing && existing.studentId === studentId) return updateMatch(academyId, studentId, matchId, input)

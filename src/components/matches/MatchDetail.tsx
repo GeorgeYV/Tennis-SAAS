@@ -74,9 +74,14 @@ export function MatchDetail({ studentId, matchId }: MatchDetailProps) {
   if (match === undefined) return <p className="text-muted-foreground">Cargando partido…</p>
   if (match === null) return <p className="rounded-lg border-2 p-4">No encontramos este partido.</p>
 
+  const shown = match
+
   async function handleSave(values: MatchInput) {
     await updateMatch(academyId, studentId, matchId, values)
     if (!mounted.current) return
+    // Show the saved values at once, so an edit opened before the reload
+    // finishes does not start from the old ones.
+    setMatch({ ...shown, ...values })
     setEditing(false)
     load(() => mounted.current)
   }

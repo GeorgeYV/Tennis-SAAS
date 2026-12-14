@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 
+import { useSession } from '@/app/useSession'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -16,6 +17,7 @@ type AddStudentCodeFormProps = {
 
 // Lets a family account that is already in the academy link one more student.
 export function AddStudentCodeForm({ onLinked }: AddStudentCodeFormProps) {
+  const { refreshMembership } = useSession()
   const [code, setCode] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
@@ -36,6 +38,12 @@ export function AddStudentCodeForm({ onLinked }: AddStudentCodeFormProps) {
       setSuccess(true)
     } catch (err) {
       setError(toSpanishError(err))
+      // The account may have left the academy meanwhile (its last student was
+      // unlinked). Reloading the membership lets the route guard send it to
+      // "Tengo un código", which asks for the name a new membership needs.
+      await refreshMembership().catch((refreshErr: unknown) => {
+        console.error('Could not refresh membership after a failed code', refreshErr)
+      })
     }
     // Reload even after an error: the link may have been saved anyway.
     await onLinked()

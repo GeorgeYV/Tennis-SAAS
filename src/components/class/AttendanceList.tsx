@@ -1,8 +1,8 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { toSpanishError } from '@/lib/errorMessage'
-import { setAttendance, type AttendanceStatus } from '@/services/attendance'
+import { listAttendance, setAttendance, type AttendanceStatus } from '@/services/attendance'
 import type { Student } from '@/services/students'
 
 import { AttendanceRow } from './AttendanceRow'
@@ -14,21 +14,37 @@ type AttendanceListProps = {
 }
 
 // Each tap is saved at once. The screen updates first and goes back to the
-// previous mark if the save fails.
+// previous mark if the save fails. A student's buttons are locked while
+// their mark is saving, so saves never overlap.
 export function AttendanceList({ sessionId, students, initial }: AttendanceListProps) {
   const [marks, setMarks] = useState(() => new Map(initial))
   const [saving, setSaving] = useState<Set<string>>(() => new Set())
   const [error, setError] = useState<string | null>(null)
+  const [bulkBusy, setBulkBusy] = useState(false)
+  // Synchronous guard (state updates are not immediate).
+  const pending = useRef(new Set<string>())
+  // After a failed save the server may hold either mark, so the next tap is
+  // always sent, even if it matches what the screen shows.
+  const uncertain = useRef(new Set<string>())
+
+  function setBusy(studentId: string, busy: boolean) {
+    if (busy) pending.current.add(studentId)
+    else pending.current.delete(studentId)
+    setSaving(new Set(pending.current))
+  }
 
   async function mark(studentId: string, status: AttendanceStatus) {
+    if (pending.current.has(studentId)) return
     const previous = marks.get(studentId)
-    if (previous === status) return
+    if (previous === status && !uncertain.current.has(studentId)) return
     setError(null)
+    setBusy(studentId, true)
     setMarks((prev) => new Map(prev).set(studentId, status))
-    setSaving((prev) => new Set(prev).add(studentId))
     try {
       await setAttendance(sessionId, studentId, status)
+      uncertain.current.delete(studentId)
     } catch (err) {
+      uncertain.current.add(studentId)
       setMarks((prev) => {
         const next = new Map(prev)
         if (previous) next.set(studentId, previous)
@@ -37,12 +53,30 @@ export function AttendanceList({ sessionId, students, initial }: AttendanceListP
       })
       setError(toSpanishError(err))
     } finally {
-      setSaving((prev) => {
-        const next = new Set(prev)
-        next.delete(studentId)
-        return next
-      })
+      setBusy(studentId, false)
     }
+  }
+
+  // Marks only students that nobody has marked yet (checked by the
+  // database), then reloads every mark from the server.
+  async function markRestPresent(ids: string[]) {
+    setError(null)
+    setBulkBusy(true)
+    ids.forEach((id) => pending.current.add(id))
+    setSaving(new Set(pending.current))
+    const results = await Promise.allSettled(ids.map((id) => setAttendance(sessionId, id, 'present', true)))
+    const failed = results.find((r) => r.status === 'rejected')
+    try {
+      const fresh = await listAttendance(sessionId)
+      setMarks(fresh)
+      ids.forEach((id) => uncertain.current.delete(id))
+    } catch (err) {
+      setError(toSpanishError(err))
+    }
+    if (failed) setError(toSpanishError(failed.reason))
+    ids.forEach((id) => pending.current.delete(id))
+    setSaving(new Set(pending.current))
+    setBulkBusy(false)
   }
 
   const unmarked = students.filter((s) => !marks.has(s.id))
@@ -59,8 +93,8 @@ export function AttendanceList({ sessionId, students, initial }: AttendanceListP
         {unmarked.length > 0 ? ` · Sin marcar ${unmarked.length}` : ''}
       </p>
       {unmarked.length > 0 && (
-        <Button variant="outline" onClick={() => unmarked.forEach((s) => void mark(s.id, 'present'))}>
-          Marcar los {unmarked.length} sin marcar como presentes
+        <Button variant="outline" disabled={bulkBusy} onClick={() => void markRestPresent(unmarked.map((s) => s.id))}>
+          {bulkBusy ? 'Guardando…' : `Marcar los ${unmarked.length} sin marcar como presentes`}
         </Button>
       )}
       {error && (

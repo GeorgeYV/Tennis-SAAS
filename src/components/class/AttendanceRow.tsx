@@ -42,9 +42,10 @@ export function AttendanceRow({ student, status, saving, onChange }: AttendanceR
               key={option.status}
               type="button"
               aria-pressed={selected}
+              disabled={saving}
               onClick={() => onChange(option.status)}
               className={cn(
-                'min-h-14 rounded-md border-2 px-1 text-base font-bold transition-colors',
+                'min-h-14 rounded-md border-2 px-1 text-base font-bold transition-colors disabled:opacity-60',
                 selected ? option.active : 'bg-background hover:bg-accent',
               )}
             >

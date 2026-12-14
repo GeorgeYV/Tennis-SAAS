@@ -18,11 +18,18 @@ export async function listAttendance(sessionId: string): Promise<Map<string, Att
 }
 
 // Inserts or changes one mark. The database opens the 3-absences alert.
-export async function setAttendance(sessionId: string, studentId: string, status: AttendanceStatus): Promise<void> {
+// With onlyIfUnmarked, an existing mark (e.g. from a colleague) is kept.
+export async function setAttendance(
+  sessionId: string,
+  studentId: string,
+  status: AttendanceStatus,
+  onlyIfUnmarked = false,
+): Promise<void> {
   const { error } = await supabase.rpc('set_attendance', {
     p_session_id: sessionId,
     p_student_id: studentId,
     p_status: status,
+    p_only_if_unmarked: onlyIfUnmarked,
   })
   if (error) throw error
 }

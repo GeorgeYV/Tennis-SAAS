@@ -32,6 +32,8 @@ export function toSpanishError(error: unknown): string {
   if (message.includes('Session not found')) return 'No encontramos esta sesión. Puede que se haya eliminado.'
   if (message.includes('attendance_academy_id_session_id_fkey'))
     return 'Esta sesión ya tiene asistencia registrada y no se puede eliminar.'
+  if (message.includes('Session has attendance'))
+    return 'Esta sesión ya tiene asistencia: no se puede cambiar su fecha ni su hora de inicio.'
   if (message.includes('Student is not in this group')) return 'Ese alumno ya no está en el grupo.'
   if (message.includes('Alert not found')) return 'Esta alerta ya fue revisada.'
   if (message.includes('row-level security')) return `Sin permiso para este cambio. (Detalle: ${message})`

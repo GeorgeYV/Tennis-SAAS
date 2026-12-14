@@ -20,7 +20,7 @@ export function TodayClasses() {
   const { membership } = useSession()
   const academyId = membership?.academy.id
   const navigate = useNavigate()
-  const [today] = useState(() => todayIsoDate())
+  const [today, setToday] = useState(() => todayIsoDate())
   const { options, error: optionsError, retry: retryOptions } = useSessionOptions(academyId)
   const [sessions, setSessions] = useState<TrainingSession[] | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -59,6 +59,13 @@ export function TodayClasses() {
   async function start(item: TodayClass) {
     if (!academyId) return
     setStartError(null)
+    // The page may have stayed open past midnight: reload today's classes.
+    const now = todayIsoDate()
+    if (now !== today) {
+      setSessions(null)
+      setToday(now)
+      return
+    }
     if (item.session) {
       navigate(`/clase/${item.session.id}`)
       return

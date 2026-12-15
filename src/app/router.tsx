@@ -4,6 +4,7 @@ import { AppLayout } from '@/components/layout/AppLayout'
 import { RequireAuth } from '@/components/layout/RequireAuth'
 import { ClassPage } from '@/pages/ClassPage'
 import { CreateAcademyPage } from '@/pages/CreateAcademyPage'
+import { DashboardPage } from '@/pages/DashboardPage'
 import { DrillDetailPage } from '@/pages/DrillDetailPage'
 import { DrillsPage } from '@/pages/DrillsPage'
 import { EvaluationPage } from '@/pages/EvaluationPage'
@@ -73,6 +74,7 @@ export const router = createBrowserRouter([
       { path: 'mi-alumno/:studentId/partidos/nuevo', element: <MyStudentNewMatchPage /> },
       { path: 'mi-alumno/:studentId/partidos/:matchId', element: <MyStudentMatchPage /> },
       { path: 'mi-alumno/:studentId/videos/comparar', element: <MyStudentComparePage />, handle: { wide: true } },
+      { path: 'panel', element: <DashboardPage /> },
       { path: 'ajustes', element: <SettingsPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],

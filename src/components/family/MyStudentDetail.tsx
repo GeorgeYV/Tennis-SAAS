@@ -21,6 +21,7 @@ type Feed = {
   notes: SharedNote[]
   videos: StudentVideo[]
   previousVisit: string | null
+  loadStartedAt: string // marked as seen once the whole page is on screen
 }
 
 type Data = {
@@ -39,15 +40,13 @@ async function loadFeed(academyId: string, studentId: string): Promise<Feed> {
     listSharedNotes(academyId, studentId),
     listStudentVideos(academyId, studentId),
   ])
-  // Everything up to loadStartedAt is now on screen. If this fails, the items
-  // just stay "Nuevo" until the next visit: not worth an error.
-  await markFeedSeen(studentId, visit.loadStartedAt).catch(() => undefined)
   return {
     // The database only returns published ones to families; filter anyway.
     evaluations: evaluations.filter((e) => e.isPublished),
     notes,
     videos,
     previousVisit: visit.previousVisit,
+    loadStartedAt: visit.loadStartedAt,
   }
 }
 
@@ -68,6 +67,13 @@ async function loadData(academyId: string, studentId: string): Promise<Data> {
   return { student, slots: slots.filter((slot) => slot.studentId === studentId), marks, ...feedResult }
 }
 
+// Called only for a load that reached the screen: everything up to
+// loadStartedAt was shown. If it fails, the items just stay "Nuevo" until the
+// next visit, which is not worth an error.
+function acknowledge(studentId: string, data: Data) {
+  if (data.feed) markFeedSeen(studentId, data.feed.loadStartedAt).catch(() => undefined)
+}
+
 // Family view of one linked student: schedule, attendance and progress.
 export function MyStudentDetail({ studentId }: { studentId: string }) {
   const { membership } = useSession()
@@ -82,7 +88,10 @@ export function MyStudentDetail({ studentId }: { studentId: string }) {
     setLoadError(null)
     try {
       const result = await loadData(academyId, studentId)
-      if (loadId === latestLoad.current) setData(result)
+      if (loadId === latestLoad.current) {
+        setData(result)
+        acknowledge(studentId, result)
+      }
     } catch (err) {
       if (loadId === latestLoad.current) setLoadError(toSpanishError(err))
     }
@@ -92,7 +101,10 @@ export function MyStudentDetail({ studentId }: { studentId: string }) {
     const loadId = ++latestLoad.current
     loadData(academyId, studentId)
       .then((result) => {
-        if (loadId === latestLoad.current) setData(result)
+        if (loadId === latestLoad.current) {
+          setData(result)
+          acknowledge(studentId, result)
+        }
       })
       .catch((err: unknown) => {
         if (loadId === latestLoad.current) setLoadError(toSpanishError(err))

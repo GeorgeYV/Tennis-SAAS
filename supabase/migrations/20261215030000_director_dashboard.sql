@@ -18,8 +18,8 @@ begin
   if new.is_active is distinct from old.is_active then
     new.deactivated_at := case when new.is_active then null else now() end;
   else
-    -- The column is not granted to clients; this also keeps admin edits of
-    -- other fields from touching it.
+    -- Clients cannot write the column (no update grant); this also keeps
+    -- other edits from touching it. Staff who read students can read it.
     new.deactivated_at := old.deactivated_at;
   end if;
   return new;
@@ -112,8 +112,9 @@ begin
       )
       from marks
     ),
+    -- Students with at least one open alert (a student can have one per group).
     'open_alerts', (
-      select count(*)
+      select count(distinct al.student_id)
       from public.attendance_alerts al
       where al.academy_id = p_academy_id and al.resolved_at is null
     ),

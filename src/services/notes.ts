@@ -64,7 +64,7 @@ export type NoteInput = {
 // The caller picks the id once per note and reuses it on every retry. If an
 // earlier attempt was stored, the retry hits the primary key: that is a
 // success only if it stored this same text, because notes are not edited
-// (only their "share with the family" switch, which the retry applies).
+// (a different "share with the family" switch is reported, not applied).
 export async function createNote(academyId: string, noteId: string, input: NoteInput): Promise<void> {
   const { error } = await supabase.from('student_notes').insert({
     id: noteId,
@@ -84,10 +84,9 @@ export async function createNote(academyId: string, noteId: string, input: NoteI
       .maybeSingle()
     const stored = data as { student_id: string; body: string; shared_with_family: boolean } | null
     if (stored && stored.student_id === input.studentId && stored.body === input.body) {
-      // The switch may have changed between the attempts: apply the latest.
-      if (stored.shared_with_family !== input.sharedWithFamily) {
-        await setNoteShared(academyId, noteId, input.sharedWithFamily)
-      }
+      // The switch differs: the user changed it between attempts, or someone
+      // (e.g. the owner) changed it since. Never override it silently.
+      if (stored.shared_with_family !== input.sharedWithFamily) throw new Error('Note already saved with other sharing')
       return
     }
     if (stored) throw new Error('Note already saved with other text')

@@ -7,7 +7,7 @@ import { getVideoUrls } from '@/services/videos'
 export function VideoClip({ path, label }: { path: string; label: string }) {
   const [url, setUrl] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
-  // Temporary links expire after an hour: renew once a minute at most.
+  // Temporary links expire after 15 minutes: renew once a minute at most.
   const renewedAt = useRef(0)
 
   function renew() {

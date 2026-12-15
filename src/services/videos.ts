@@ -120,11 +120,13 @@ export async function uploadVideo(academyId: string, studentId: string, videoId:
   throw error
 }
 
-// Temporary links (1 hour) to play private files. Missing files get null.
+// Temporary links (15 minutes, so access ends soon after it is removed) to
+// play private files; the players ask for a new one when it expires.
+// Missing files get null.
 export async function getVideoUrls(paths: string[]): Promise<Map<string, string>> {
   const urls = new Map<string, string>()
   if (paths.length === 0) return urls
-  const { data, error } = await supabase.storage.from(BUCKET).createSignedUrls(paths, 3600)
+  const { data, error } = await supabase.storage.from(BUCKET).createSignedUrls(paths, 900)
   if (error) throw error
   for (const item of data) {
     if (item.path && item.signedUrl) urls.set(item.path, item.signedUrl)

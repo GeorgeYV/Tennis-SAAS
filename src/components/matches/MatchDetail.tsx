@@ -16,23 +16,26 @@ import { MatchSummary } from './MatchSummary'
 type MatchDetailProps = {
   studentId: string
   matchId: string
+  // The student's page: "/alumnos/<id>" (staff) or "/mi-alumno/<id>" (family).
+  basePath: string
 }
 
 // undefined = loading, null = not found.
 type Loaded = Match | null | undefined
 
-export function MatchDetail({ studentId, matchId }: MatchDetailProps) {
+export function MatchDetail({ studentId, matchId, basePath }: MatchDetailProps) {
   const { session, membership } = useSession()
   const navigate = useNavigate()
   const academyId = membership?.academy.id ?? ''
   const isOwner = membership?.role === 'owner'
+  const isFamily = membership?.role === 'player'
   const userId = session?.user.id
   const [match, setMatch] = useState<Loaded>(undefined)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [editing, setEditing] = useState(false)
   const [deleteError, setDeleteError] = useState<string | null>(null)
   const [deleting, setDeleting] = useState(false)
-  const studentPath = `/alumnos/${studentId}`
+  const studentPath = basePath
 
   // Only the newest read may update the screen (reads can finish out of order).
   const requestId = useRef(0)
@@ -111,7 +114,11 @@ export function MatchDetail({ studentId, matchId }: MatchDetailProps) {
     }
   }
 
-  const canDelete = isOwner || (userId !== undefined && match.createdBy === userId)
+  const isAuthor = userId !== undefined && match.createdBy === userId
+  // Families manage only what they recorded. Staff edit what the staff
+  // recorded, and may delete (not edit) what a family recorded.
+  const canEdit = isFamily ? match.recordedByFamily && isAuthor : !match.recordedByFamily
+  const canDelete = isFamily ? canEdit : isOwner || isAuthor || match.recordedByFamily
 
   return (
     <>
@@ -122,10 +129,13 @@ export function MatchDetail({ studentId, matchId }: MatchDetailProps) {
             <MatchForm initial={match} submitLabel="Guardar cambios" onSubmit={handleSave} onCancel={() => setEditing(false)} />
           ) : (
             <>
+              {match.recordedByFamily && <p className="text-sm font-semibold text-muted-foreground">Registrado por la familia</p>}
               <MatchSummary match={match} />
-              <Button size="lg" onClick={() => setEditing(true)} disabled={deleting}>
-                Editar partido
-              </Button>
+              {canEdit && (
+                <Button size="lg" onClick={() => setEditing(true)} disabled={deleting}>
+                  Editar partido
+                </Button>
+              )}
             </>
           )}
         </CardContent>

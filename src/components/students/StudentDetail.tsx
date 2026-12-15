@@ -128,7 +128,7 @@ export function StudentDetail({ studentId }: { studentId: string }) {
       </Card>
 
       {!editing && <StudentEvaluations academyId={academyId} studentId={studentId} canCreate={student.isActive} />}
-      {!editing && <StudentMatches academyId={academyId} studentId={studentId} canCreate={student.isActive} />}
+      {!editing && <StudentMatches academyId={academyId} studentId={studentId} canCreate={student.isActive} basePath={`/alumnos/${studentId}`} />}
       {!editing && <StudentVideos academyId={academyId} studentId={studentId} canCreate={student.isActive} />}
       {!editing && <StudentNotes academyId={academyId} studentId={studentId} canWrite={student.isActive} />}
       {!editing && <StudentFamilySection academyId={academyId} studentId={studentId} canInvite={student.isActive} />}

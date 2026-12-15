@@ -111,11 +111,14 @@ export async function getOpeningHours(academyId: string): Promise<OpeningHours> 
 
 // Owner only (RLS). The database checks closing is after opening.
 export async function updateOpeningHours(academyId: string, hours: OpeningHours): Promise<void> {
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('academies')
     .update({ opens_at: hours.opensAt, closes_at: hours.closesAt })
     .eq('id', academyId)
+    .select('id')
   if (error) throw error
+  // RLS hides rows the user may not change: no row means nothing was saved.
+  if (data.length === 0) throw new Error('Opening hours not saved')
 }
 
 export function getLogoUrl(logoPath: string | null): string | null {

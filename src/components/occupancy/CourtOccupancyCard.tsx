@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 
+import { useSession } from '@/app/useSession'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { DEFAULT_BRAND_COLOR } from '@/lib/brandColor'
 import { toSpanishError } from '@/lib/errorMessage'
 import { getOpeningHours, type OpeningHours } from '@/services/academies'
 import { listCourts } from '@/services/courts'
@@ -64,6 +66,7 @@ export function CourtOccupancyCard({ academyId }: { academyId: string }) {
 }
 
 function OccupancyDetails({ occupancy }: { occupancy: Occupancy }) {
+  const brandColor = useSession().membership?.academy.primaryColor ?? DEFAULT_BRAND_COLOR
   if (occupancy.courts.length === 0) {
     return <p className="text-muted-foreground">No hay canchas activas. Agrégalas en Ajustes.</p>
   }
@@ -94,9 +97,9 @@ function OccupancyDetails({ occupancy }: { occupancy: Occupancy }) {
       )}
       <div>
         <h3 className="mb-2 font-semibold">Por día y hora</h3>
-        <OccupancyGrid hours={occupancy.hours} grid={occupancy.grid} totalCourts={occupancy.courts.length} />
+        <OccupancyGrid hours={occupancy.hours} grid={occupancy.grid} totalCourts={occupancy.courts.length} brandColor={brandColor} />
         <p className="mt-2 text-sm text-muted-foreground">
-          El número indica cuántas canchas tienen clase en esa hora. Más oscuro = más ocupado.
+          El número indica cuántas canchas tienen clase en esa hora. Más oscuro = más ocupado. Toca o pasa el cursor por una casilla para ver el %.
         </p>
       </div>
     </>

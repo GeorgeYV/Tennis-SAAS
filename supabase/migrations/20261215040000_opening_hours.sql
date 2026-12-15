@@ -5,7 +5,8 @@ alter table public.academies
   add column opens_at time not null default '07:00',
   add column closes_at time not null default '22:00',
   add constraint academies_opening_hours_check check (
-    closes_at > opens_at
+    -- Before midnight: 24:00 is valid in Postgres but not in the time picker.
+    closes_at > opens_at and closes_at < time '24:00'
     and extract(second from opens_at) = 0 and extract(minute from opens_at) in (0, 30)
     and extract(second from closes_at) = 0 and extract(minute from closes_at) in (0, 30)
   );

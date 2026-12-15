@@ -11,6 +11,23 @@ export function contrastTextColor(hex: string): string {
   return luminance > 0.179 ? '#000000' : '#ffffff'
 }
 
+// Mixes a hex colour over white; share 0 = white, 1 = the colour itself.
+export function mixWithWhite(hex: string, share: number): string {
+  const value = hex.replace('#', '')
+  const t = Math.min(Math.max(share, 0), 1)
+  return (
+    '#' +
+    [0, 2, 4]
+      .map((i) => {
+        const channel = parseInt(value.slice(i, i + 2), 16)
+        return Math.round(255 + (channel - 255) * t)
+          .toString(16)
+          .padStart(2, '0')
+      })
+      .join('')
+  )
+}
+
 // Overrides the theme's --primary variables with the academy color.
 export function applyBrandColor(hex: string | null): void {
   const root = document.documentElement.style

@@ -1,3 +1,5 @@
+import { contrastTextColor, mixWithWhite } from '@/lib/brandColor'
+
 import type { HourCell } from './computeOccupancy'
 
 const DAY_LABELS = ['L', 'M', 'X', 'J', 'V', 'S', 'D']
@@ -11,11 +13,12 @@ type OccupancyGridProps = {
   hours: number[]
   grid: HourCell[][]
   totalCourts: number
+  brandColor: string
 }
 
 // Day × hour table. The number is how many courts have a class in that hour;
 // the darker the cell, the more court time is used.
-export function OccupancyGrid({ hours, grid, totalCourts }: OccupancyGridProps) {
+export function OccupancyGrid({ hours, grid, totalCourts, brandColor }: OccupancyGridProps) {
   return (
     <table className="w-full table-fixed border-separate border-spacing-0.5 text-center text-sm">
       <caption className="sr-only">Canchas ocupadas por día y hora, de {totalCourts}</caption>
@@ -42,19 +45,18 @@ export function OccupancyGrid({ hours, grid, totalCourts }: OccupancyGridProps) 
             {grid.map((day, col) => {
               const cell = day[row]
               const percent = Math.round(cell.share * 100)
+              // Text colour is picked from the actual blended background.
+              const background = mixWithWhite(brandColor, cell.share)
+              const description = `${DAY_NAMES[col]} ${hourLabel(start)}: ${cell.busyCourts} de ${totalCourts} canchas, ${percent} % ocupado`
               return (
                 <td
                   key={col}
                   className="h-8 rounded-sm border font-semibold"
-                  style={{
-                    backgroundColor: `color-mix(in oklab, var(--primary) ${percent}%, transparent)`,
-                    color: percent > 50 ? 'var(--primary-foreground)' : undefined,
-                  }}
+                  style={{ backgroundColor: background, color: contrastTextColor(background) }}
+                  title={description}
                 >
                   {cell.busyCourts > 0 ? cell.busyCourts : ''}
-                  <span className="sr-only">
-                    {` ${DAY_NAMES[col]} ${hourLabel(start)}: ${cell.busyCourts} de ${totalCourts} canchas`}
-                  </span>
+                  <span className="sr-only">{` ${description}`}</span>
                 </td>
               )
             })}

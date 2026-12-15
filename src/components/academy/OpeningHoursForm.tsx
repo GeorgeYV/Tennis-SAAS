@@ -76,11 +76,12 @@ export function OpeningHoursForm({ academyId }: { academyId: string }) {
                 type="time"
                 step={1800}
                 required
-                disabled={opensAt === null}
+                disabled={opensAt === null || saving}
                 value={opensAt ?? ''}
                 onChange={(e) => {
                   setOpensAt(e.target.value)
                   setSaved(false)
+                  setError(null)
                 }}
               />
             </div>
@@ -91,11 +92,12 @@ export function OpeningHoursForm({ academyId }: { academyId: string }) {
                 type="time"
                 step={1800}
                 required
-                disabled={closesAt === null}
+                disabled={closesAt === null || saving}
                 value={closesAt ?? ''}
                 onChange={(e) => {
                   setClosesAt(e.target.value)
                   setSaved(false)
+                  setError(null)
                 }}
               />
             </div>

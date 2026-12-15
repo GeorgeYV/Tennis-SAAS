@@ -96,6 +96,28 @@ export async function uploadAcademyLogo(academy: Academy, file: File): Promise<s
   return path
 }
 
+export type OpeningHours = {
+  opensAt: string // HH:MM
+  closesAt: string // HH:MM
+}
+
+// Postgres returns "07:00:00"; the app works with "07:00".
+export async function getOpeningHours(academyId: string): Promise<OpeningHours> {
+  const { data, error } = await supabase.from('academies').select('opens_at, closes_at').eq('id', academyId).single()
+  if (error) throw error
+  const row = data as { opens_at: string; closes_at: string }
+  return { opensAt: row.opens_at.slice(0, 5), closesAt: row.closes_at.slice(0, 5) }
+}
+
+// Owner only (RLS). The database checks closing is after opening.
+export async function updateOpeningHours(academyId: string, hours: OpeningHours): Promise<void> {
+  const { error } = await supabase
+    .from('academies')
+    .update({ opens_at: hours.opensAt, closes_at: hours.closesAt })
+    .eq('id', academyId)
+  if (error) throw error
+}
+
 export function getLogoUrl(logoPath: string | null): string | null {
   if (!logoPath) return null
   return supabase.storage.from(LOGO_BUCKET).getPublicUrl(logoPath).data.publicUrl

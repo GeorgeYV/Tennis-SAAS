@@ -2,6 +2,7 @@ import { useLocation, useSearchParams } from 'react-router'
 
 import { useSession } from '@/app/useSession'
 import { BrandingForm, type BrandingFormValues } from '@/components/academy/BrandingForm'
+import { OpeningHoursForm } from '@/components/academy/OpeningHoursForm'
 import { CoachesSection } from '@/components/coaches/CoachesSection'
 import { CourtsSection } from '@/components/courts/CourtsSection'
 import { PageHeader } from '@/components/layout/PageHeader'
@@ -54,6 +55,8 @@ export function SettingsPage() {
             </CardContent>
           </Card>
         )}
+
+        {role === 'owner' && <OpeningHoursForm key={academy.id} academyId={academy.id} />}
 
         {role === 'owner' && <CourtsSection key={academy.id} academyId={academy.id} />}
 

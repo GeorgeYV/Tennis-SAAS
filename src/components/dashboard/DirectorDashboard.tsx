@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 
+import { CourtOccupancyCard } from '@/components/occupancy/CourtOccupancyCard'
 import { todayIsoDate } from '@/components/students/studentFormat'
 import { Button } from '@/components/ui/button'
 import { toSpanishError } from '@/lib/errorMessage'
@@ -70,6 +71,7 @@ export function DirectorDashboard({ academyId }: { academyId: string }) {
         total={dashboard.pendingEvaluations.total}
         students={dashboard.pendingEvaluations.students}
       />
+      <CourtOccupancyCard academyId={academyId} />
       <StaffActivity staff={dashboard.staff} />
     </div>
   )

@@ -3,7 +3,7 @@
 -- student only:
 --   * published evaluations (drafts stay hidden),
 --   * notes the staff chose to share ("Compartir con la familia", off by default),
---   * before/after videos (rows and files).
+--   * before/after videos (rows, and the files those rows point to).
 -- They never write any of these. A small table remembers when each family
 -- account last opened a student's feed, to show "Nuevo" in the app.
 -- Re-runnable: it can be executed again without errors.
@@ -104,6 +104,9 @@ create policy "Families read student videos"
       public.academy_id_from_storage_path(name),
       public.student_id_from_storage_path(name)
     )
+    -- Only files already registered as a video (an interrupted upload can
+    -- leave a file with no row: that one stays staff-only).
+    and exists (select 1 from public.student_videos v where v.storage_path = name)
   );
 
 -- ---------------------------------------------------------------------------

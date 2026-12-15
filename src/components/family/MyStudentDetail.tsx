@@ -16,26 +16,25 @@ import { MyStudentNotes } from './MyStudentNotes'
 import { MyStudentSchedule } from './MyStudentSchedule'
 import { MyStudentVideos } from './MyStudentVideos'
 
-type Data = {
-  student: MyStudent | null
-  slots: MyScheduleSlot[]
-  marks: MyAttendanceMark[]
+type Feed = {
   evaluations: Evaluation[]
   notes: SharedNote[]
   videos: StudentVideo[]
   previousVisit: string | null
 }
 
-async function loadData(academyId: string, studentId: string): Promise<Data> {
-  const students = await listMyStudents()
-  const student = students.find((s) => s.id === studentId) ?? null
-  // Not linked: show the "not found" message, without loading the rest.
-  if (!student) return { student, slots: [], marks: [], evaluations: [], notes: [], videos: [], previousVisit: null }
+type Data = {
+  student: MyStudent | null
+  slots: MyScheduleSlot[]
+  marks: MyAttendanceMark[]
+  // Progress is loaded on its own: if it fails, schedule and attendance still show.
+  feed: Feed | null
+  feedError: string | null
+}
 
+async function loadFeed(academyId: string, studentId: string): Promise<Feed> {
   const visit = await getFeedVisit(studentId)
-  const [slots, marks, evaluations, notes, videos] = await Promise.all([
-    listMySchedules(),
-    listMyAttendance(studentId),
+  const [evaluations, notes, videos] = await Promise.all([
     listStudentEvaluations(academyId, studentId),
     listSharedNotes(academyId, studentId),
     listStudentVideos(academyId, studentId),
@@ -44,15 +43,29 @@ async function loadData(academyId: string, studentId: string): Promise<Data> {
   // just stay "Nuevo" until the next visit: not worth an error.
   await markFeedSeen(studentId, visit.loadStartedAt).catch(() => undefined)
   return {
-    student,
-    slots: slots.filter((slot) => slot.studentId === studentId),
-    marks,
     // The database only returns published ones to families; filter anyway.
     evaluations: evaluations.filter((e) => e.isPublished),
     notes,
     videos,
     previousVisit: visit.previousVisit,
   }
+}
+
+async function loadData(academyId: string, studentId: string): Promise<Data> {
+  const students = await listMyStudents()
+  const student = students.find((s) => s.id === studentId) ?? null
+  // Not linked: show the "not found" message, without loading the rest.
+  if (!student) return { student, slots: [], marks: [], feed: null, feedError: null }
+
+  const [slots, marks, feedResult] = await Promise.all([
+    listMySchedules(),
+    listMyAttendance(studentId),
+    loadFeed(academyId, studentId).then(
+      (feed) => ({ feed, feedError: null }),
+      (err: unknown) => ({ feed: null, feedError: toSpanishError(err) }),
+    ),
+  ])
+  return { student, slots: slots.filter((slot) => slot.studentId === studentId), marks, ...feedResult }
 }
 
 // Family view of one linked student: schedule, attendance and progress.
@@ -99,7 +112,7 @@ export function MyStudentDetail({ studentId }: { studentId: string }) {
   if (data === null) return <p className="text-muted-foreground">Cargando…</p>
   if (data.student === null) return <p className="rounded-lg border-2 p-4">No encontramos este alumno en tu cuenta.</p>
 
-  const { student, slots, marks, evaluations, notes, videos, previousVisit } = data
+  const { student, slots, marks, feed, feedError } = data
   return (
     <>
       <PageHeader
@@ -107,9 +120,21 @@ export function MyStudentDetail({ studentId }: { studentId: string }) {
         description={student.isActive ? (student.level ?? undefined) : 'De baja en la academia'}
       />
       <MyStudentSchedule slots={slots} />
-      <MyStudentEvaluations evaluations={evaluations} previousVisit={previousVisit} />
-      <MyStudentNotes notes={notes} previousVisit={previousVisit} />
-      <MyStudentVideos studentId={studentId} videos={videos} previousVisit={previousVisit} />
+      {feedError && (
+        <div role="alert" className="mt-8 flex flex-col gap-3 rounded-md border-2 border-destructive p-3">
+          <p className="font-semibold text-destructive">No se pudo cargar el progreso. {feedError}</p>
+          <Button variant="outline" onClick={() => void reload()}>
+            Reintentar
+          </Button>
+        </div>
+      )}
+      {feed && (
+        <>
+          <MyStudentEvaluations evaluations={feed.evaluations} previousVisit={feed.previousVisit} />
+          <MyStudentNotes notes={feed.notes} previousVisit={feed.previousVisit} />
+          <MyStudentVideos studentId={studentId} videos={feed.videos} previousVisit={feed.previousVisit} />
+        </>
+      )}
       <MyStudentAttendance marks={marks} />
     </>
   )

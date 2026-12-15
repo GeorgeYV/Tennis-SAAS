@@ -16,6 +16,7 @@ export type MyScheduleSlot = {
 
 // One attendance mark of a linked student.
 export type MyAttendanceMark = {
+  sessionId: string
   sessionDate: string // YYYY-MM-DD
   startTime: string // HH:MM
   groupName: string
@@ -32,7 +33,7 @@ type ScheduleRow = {
   coach_name: string | null
 }
 
-type AttendanceRow = { session_date: string; start_time: string; group_name: string; status: AttendanceStatus }
+type AttendanceRow = { session_id: string; session_date: string; start_time: string; group_name: string; status: AttendanceStatus }
 
 // Postgres returns "HH:MM:SS"; the app shows "HH:MM".
 const toHourMinute = (time: string) => time.slice(0, 5)
@@ -56,6 +57,7 @@ export async function listMyAttendance(studentId: string, limit = 30): Promise<M
   const { data, error } = await supabase.rpc('list_my_attendance', { p_student_id: studentId, p_limit: limit })
   if (error) throw error
   return (data as AttendanceRow[]).map((row) => ({
+    sessionId: row.session_id,
     sessionDate: row.session_date,
     startTime: toHourMinute(row.start_time),
     groupName: row.group_name,

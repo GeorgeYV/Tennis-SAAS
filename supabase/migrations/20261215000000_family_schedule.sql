@@ -40,8 +40,10 @@ grant execute on function public.list_my_schedules() to authenticated;
 -- list_my_attendance: latest attendance marks of one linked student.
 -- Returns nothing when the student is not linked to the signed-in account.
 -- ---------------------------------------------------------------------------
-create or replace function public.list_my_attendance(p_student_id uuid, p_limit integer default 30)
+drop function if exists public.list_my_attendance(uuid, integer);
+create function public.list_my_attendance(p_student_id uuid, p_limit integer default 30)
 returns table (
+  session_id uuid,
   session_date date,
   start_time time,
   group_name text,
@@ -52,7 +54,7 @@ stable
 security definer
 set search_path = ''
 as $$
-  select ts.session_date, ts.start_time, g.name, a.status
+  select ts.id, ts.session_date, ts.start_time, g.name, a.status
   from public.student_family_links l
   join public.attendance a on a.academy_id = l.academy_id and a.student_id = l.student_id
   join public.training_sessions ts on ts.academy_id = a.academy_id and ts.id = a.session_id

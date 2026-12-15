@@ -27,7 +27,7 @@ export function MyStudentAttendance({ marks }: { marks: MyAttendanceMark[] }) {
           <ul className="flex flex-col gap-2">
             {marks.map((mark) => (
               <li
-                key={`${mark.sessionDate}-${mark.startTime}-${mark.groupName}`}
+                key={mark.sessionId}
                 className="flex items-center justify-between gap-3 rounded-lg border-2 p-3"
               >
                 <div>

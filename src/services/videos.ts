@@ -59,7 +59,7 @@ function toVideo(row: VideoRow): StudentVideo {
   }
 }
 
-// Newest recording first. RLS only returns rows to owners and coaches.
+// Newest recording first. RLS returns rows to staff and to linked families.
 export async function listStudentVideos(academyId: string, studentId: string): Promise<StudentVideo[]> {
   const { data, error } = await supabase
     .from('student_videos')

@@ -11,6 +11,7 @@ import { GroupDetailPage } from '@/pages/GroupDetailPage'
 import { GroupsPage } from '@/pages/GroupsPage'
 import { LoginPage } from '@/pages/LoginPage'
 import { MatchPage } from '@/pages/MatchPage'
+import { MyStudentComparePage } from '@/pages/MyStudentComparePage'
 import { MyStudentPage } from '@/pages/MyStudentPage'
 import { NewDrillPage } from '@/pages/NewDrillPage'
 import { NewEvaluationPage } from '@/pages/NewEvaluationPage'
@@ -67,6 +68,7 @@ export const router = createBrowserRouter([
       { path: 'entrenamientos/ejercicios/nuevo', element: <NewDrillPage /> },
       { path: 'entrenamientos/ejercicios/:drillId', element: <DrillDetailPage /> },
       { path: 'mi-alumno/:studentId', element: <MyStudentPage /> },
+      { path: 'mi-alumno/:studentId/videos/comparar', element: <MyStudentComparePage />, handle: { wide: true } },
       { path: 'ajustes', element: <SettingsPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],

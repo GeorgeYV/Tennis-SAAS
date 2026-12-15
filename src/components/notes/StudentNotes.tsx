@@ -3,8 +3,9 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useSession } from '@/app/useSession'
 import { ConfirmButton } from '@/components/common/ConfirmButton'
 import { LoadError } from '@/components/sessions/LoadError'
+import { Button } from '@/components/ui/button'
 import { toSpanishError } from '@/lib/errorMessage'
-import { deleteNote, listStudentNotes, type StudentNote } from '@/services/notes'
+import { deleteNote, listStudentNotes, setNoteShared, type StudentNote } from '@/services/notes'
 
 import { NoteForm } from './NoteForm'
 
@@ -24,8 +25,9 @@ export function StudentNotes({ academyId, studentId, canWrite }: StudentNotesPro
   // undefined = loading.
   const [notes, setNotes] = useState<StudentNote[] | undefined>(undefined)
   const [loadError, setLoadError] = useState<string | null>(null)
-  const [deleteError, setDeleteError] = useState<string | null>(null)
-  const [deleting, setDeleting] = useState<string | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
+  // Id of the note being deleted or shared.
+  const [busy, setBusy] = useState<string | null>(null)
 
   // Only the newest request may update the screen.
   const requestId = useRef(0)
@@ -56,15 +58,15 @@ export function StudentNotes({ academyId, studentId, canWrite }: StudentNotesPro
     }
   }, [load])
 
-  async function handleDelete(noteId: string) {
-    setDeleteError(null)
-    setDeleting(noteId)
+  async function run(noteId: string, action: () => Promise<void>) {
+    setActionError(null)
+    setBusy(noteId)
     try {
-      await deleteNote(academyId, noteId)
+      await action()
     } catch (err) {
-      setDeleteError(toSpanishError(err))
+      setActionError(toSpanishError(err))
     }
-    setDeleting(null)
+    setBusy(null)
     load()
   }
 
@@ -74,9 +76,9 @@ export function StudentNotes({ academyId, studentId, canWrite }: StudentNotesPro
       {canWrite && <NoteForm academyId={academyId} studentId={studentId} sessionId={null} label="Nueva nota" onSaved={() => load()} />}
 
       {loadError && <LoadError message={loadError} onRetry={() => load()} />}
-      {deleteError && (
+      {actionError && (
         <p role="alert" className="rounded-md border-2 border-destructive p-3 font-semibold text-destructive">
-          {deleteError}
+          {actionError}
         </p>
       )}
       {!loadError && notes === undefined && <p className="text-muted-foreground">Cargando notas…</p>}
@@ -91,13 +93,27 @@ export function StudentNotes({ academyId, studentId, canWrite }: StudentNotesPro
                 {note.sessionId && ' · En clase'}
               </p>
               <p className="text-lg whitespace-pre-line">{note.body}</p>
+              {note.sharedWithFamily && (
+                <p className="self-start rounded-md border-2 border-primary px-2 py-1 text-sm font-semibold text-primary">
+                  Compartida con la familia
+                </p>
+              )}
               {(isOwner || (userId && note.createdBy === userId)) && (
-                <ConfirmButton
-                  label="Borrar nota"
-                  confirmLabel="Sí, borrar"
-                  disabled={deleting !== null}
-                  onConfirm={() => void handleDelete(note.id)}
-                />
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    variant="outline"
+                    disabled={busy !== null}
+                    onClick={() => void run(note.id, () => setNoteShared(academyId, note.id, !note.sharedWithFamily))}
+                  >
+                    {note.sharedWithFamily ? 'Dejar de compartir' : 'Compartir con la familia'}
+                  </Button>
+                  <ConfirmButton
+                    label="Borrar nota"
+                    confirmLabel="Sí, borrar"
+                    disabled={busy !== null}
+                    onConfirm={() => void run(note.id, () => deleteNote(academyId, note.id))}
+                  />
+                </div>
               )}
             </li>
           ))}

@@ -22,6 +22,8 @@ export function NoteForm({ academyId, studentId, sessionId, label, onSaved, onCa
   // One id per note: a retry after a lost answer finds the stored note.
   const [noteId, setNoteId] = useState(() => crypto.randomUUID())
   const [body, setBody] = useState('')
+  // Off by default: the coach decides note by note.
+  const [shared, setShared] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const fieldId = `note-${studentId}`
@@ -34,8 +36,9 @@ export function NoteForm({ academyId, studentId, sessionId, label, onSaved, onCa
     setSaving(true)
     onSavingChange?.(true)
     try {
-      await createNote(academyId, noteId, { studentId, sessionId, body: text })
+      await createNote(academyId, noteId, { studentId, sessionId, body: text, sharedWithFamily: shared })
       setBody('')
+      setShared(false)
       setNoteId(crypto.randomUUID())
       onSaved()
     } catch (err) {
@@ -58,6 +61,16 @@ export function NoteForm({ academyId, studentId, sessionId, label, onSaved, onCa
         disabled={saving}
         placeholder="Escribe o dicta con el micrófono del teclado…"
       />
+      <label className="flex min-h-12 items-center gap-3 text-base font-semibold">
+        <input
+          type="checkbox"
+          checked={shared}
+          onChange={(e) => setShared(e.target.checked)}
+          disabled={saving}
+          className="size-6 accent-primary"
+        />
+        Compartir con la familia
+      </label>
       {error && (
         <p role="alert" className="rounded-md border-2 border-destructive p-3 font-semibold text-destructive">
           {error}

@@ -76,7 +76,7 @@ function toRow(input: EvaluationInput) {
   }
 }
 
-// Newest first. RLS only returns rows to owners and coaches of the academy.
+// Newest first. Staff see all; family accounts only get published ones (RLS).
 export async function listStudentEvaluations(academyId: string, studentId: string): Promise<Evaluation[]> {
   const { data, error } = await supabase
     .from('evaluations')

@@ -6,13 +6,22 @@ import { PageHeader } from '@/components/layout/PageHeader'
 import { Button } from '@/components/ui/button'
 import { toSpanishError } from '@/lib/errorMessage'
 import { listMyStudents, type MyStudent } from '@/services/family'
+import { listMyFeedNews } from '@/services/familyFeed'
 
 import { AddStudentCodeForm } from './AddStudentCodeForm'
+
+type HomeData = { students: MyStudent[]; news: Map<string, number> }
+
+// The "new items" counts are a bonus: if they fail, the list still shows.
+async function loadHome(): Promise<HomeData> {
+  const [students, news] = await Promise.all([listMyStudents(), listMyFeedNews().catch(() => new Map<string, number>())])
+  return { students, news }
+}
 
 // Home screen for family accounts: the students they follow, and a way to
 // link one more (for example a sibling) with a new code.
 export function FamilyHome() {
-  const [students, setStudents] = useState<MyStudent[] | null>(null)
+  const [data, setData] = useState<HomeData | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
   // Only the newest load may update the screen.
   const latestLoad = useRef(0)
@@ -20,9 +29,9 @@ export function FamilyHome() {
   const load = useCallback(async () => {
     const loadId = ++latestLoad.current
     try {
-      const result = await listMyStudents()
+      const result = await loadHome()
       if (loadId !== latestLoad.current) return
-      setStudents(result)
+      setData(result)
       setLoadError(null)
     } catch (err) {
       if (loadId === latestLoad.current) setLoadError(toSpanishError(err))
@@ -31,14 +40,16 @@ export function FamilyHome() {
 
   useEffect(() => {
     const loadId = ++latestLoad.current
-    listMyStudents()
+    loadHome()
       .then((result) => {
-        if (loadId === latestLoad.current) setStudents(result)
+        if (loadId === latestLoad.current) setData(result)
       })
       .catch((err: unknown) => {
         if (loadId === latestLoad.current) setLoadError(toSpanishError(err))
       })
   }, [])
+
+  const students = data?.students ?? null
 
   return (
     <>
@@ -59,24 +70,32 @@ export function FamilyHome() {
         )}
         {students && students.length > 0 && (
           <ul className="flex flex-col gap-3">
-            {students.map((student) => (
-              <li key={student.id}>
-                <Link
-                  to={`/mi-alumno/${student.id}`}
-                  className="flex items-center justify-between gap-3 rounded-lg border-2 p-4 hover:bg-muted"
-                >
-                  <div>
-                    <p className="text-lg font-bold">
-                      {student.firstName} {student.lastName}
-                    </p>
-                    {student.level && <p className="text-muted-foreground">Nivel: {student.level}</p>}
-                    {!student.isActive && <p className="text-muted-foreground">De baja en la academia</p>}
-                    <p className="font-semibold text-primary">Ver horario y asistencia</p>
-                  </div>
-                  <ChevronRight className="size-6 shrink-0" aria-hidden />
-                </Link>
-              </li>
-            ))}
+            {students.map((student) => {
+              const newCount = data?.news.get(student.id) ?? 0
+              return (
+                <li key={student.id}>
+                  <Link
+                    to={`/mi-alumno/${student.id}`}
+                    className="flex items-center justify-between gap-3 rounded-lg border-2 p-4 hover:bg-muted"
+                  >
+                    <div>
+                      <p className="text-lg font-bold">
+                        {student.firstName} {student.lastName}
+                      </p>
+                      {student.level && <p className="text-muted-foreground">Nivel: {student.level}</p>}
+                      {!student.isActive && <p className="text-muted-foreground">De baja en la academia</p>}
+                      {newCount > 0 && (
+                        <p className="mt-1 inline-block rounded-md bg-primary px-2 py-0.5 text-sm font-bold text-primary-foreground">
+                          {newCount === 1 ? '1 novedad' : `${newCount} novedades`}
+                        </p>
+                      )}
+                      <p className="font-semibold text-primary">Ver horario, asistencia y progreso</p>
+                    </div>
+                    <ChevronRight className="size-6 shrink-0" aria-hidden />
+                  </Link>
+                </li>
+              )
+            })}
           </ul>
         )}
       </section>

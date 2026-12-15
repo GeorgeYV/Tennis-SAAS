@@ -83,13 +83,3 @@ export async function revokeInvitation(academyId: string, invitationId: string):
   if (error) throw error
   if (!data || data.length === 0) throw new Error('permission denied: invitation not revoked')
 }
-
-// Joins the academy that issued the code. Returns the academy id.
-export async function acceptInvitation(code: string, displayName: string): Promise<string> {
-  const { data, error } = await supabase.rpc('accept_invitation', {
-    p_code: code,
-    p_display_name: displayName,
-  })
-  if (error) throw error
-  return data as string
-}

@@ -12,7 +12,7 @@ import { signOut } from '@/services/auth'
 type Mode = 'create' | 'join'
 
 // Onboarding for signed-in users without an academy: create one (owner)
-// or join one with an invitation code (coach).
+// or join one with a code (coach invitation or family code for a student).
 export function CreateAcademyPage() {
   const [mode, setMode] = useState<Mode>('create')
   const createAcademy = useCreateAcademy()
@@ -37,7 +37,7 @@ export function CreateAcademyPage() {
           <CardDescription>
             {mode === 'create'
               ? 'Serás el director (owner) de esta academia. Podrás cambiar estos datos en Ajustes.'
-              : 'Escribe el código que te dio el director de la academia.'}
+              : 'Escribe el código que te dio la academia. Sirve para entrenadores y para familias de alumnos.'}
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">

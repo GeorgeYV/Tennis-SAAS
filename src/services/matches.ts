@@ -22,6 +22,8 @@ export type Match = MatchInput & {
   id: string
   studentId: string
   createdBy: string | null
+  // Recorded by a family account (only that account edits it).
+  recordedByFamily: boolean
   createdAt: string
 }
 
@@ -38,11 +40,12 @@ type MatchRow = {
   opponent_games: number[]
   to_improve: string | null
   created_by: string | null
+  recorded_by_family: boolean
   created_at: string
 }
 
 const COLUMNS =
-  'id, student_id, played_on, tournament, opponent, surface, result, ending, player_games, opponent_games, to_improve, created_by, created_at'
+  'id, student_id, played_on, tournament, opponent, surface, result, ending, player_games, opponent_games, to_improve, created_by, recorded_by_family, created_at'
 
 function toMatch(row: MatchRow): Match {
   return {
@@ -57,6 +60,7 @@ function toMatch(row: MatchRow): Match {
     sets: row.player_games.map((player, i) => ({ player, opponent: row.opponent_games[i] ?? 0 })),
     toImprove: row.to_improve,
     createdBy: row.created_by,
+    recordedByFamily: row.recorded_by_family,
     createdAt: row.created_at,
   }
 }
@@ -75,7 +79,7 @@ function toRow(input: MatchInput) {
   }
 }
 
-// Newest first. RLS only returns rows to owners and coaches of the academy.
+// Newest first. RLS returns rows to the academy's staff and to linked families.
 export async function listStudentMatches(academyId: string, studentId: string): Promise<Match[]> {
   const { data, error } = await supabase
     .from('matches')
@@ -130,7 +134,8 @@ export async function updateMatch(academyId: string, studentId: string, matchId:
   if (!data || data.length === 0) throw new Error('Match not found')
 }
 
-// The author deletes their own matches; the owner deletes any match.
+// Staff: the author deletes their own, the owner any, and any owner or coach
+// a family-recorded one. Families delete only the ones they recorded.
 export async function deleteMatch(academyId: string, studentId: string, matchId: string): Promise<void> {
   const { data, error } = await supabase
     .from('matches')

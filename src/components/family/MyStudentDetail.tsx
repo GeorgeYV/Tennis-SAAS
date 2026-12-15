@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 import { useSession } from '@/app/useSession'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { StudentMatches } from '@/components/matches/StudentMatches'
 import { Button } from '@/components/ui/button'
 import { toSpanishError } from '@/lib/errorMessage'
 import { listStudentEvaluations, type Evaluation } from '@/services/evaluations'
@@ -152,6 +153,7 @@ export function MyStudentDetail({ studentId }: { studentId: string }) {
           <MyStudentVideos studentId={studentId} videos={feed.videos} previousVisit={feed.previousVisit} />
         </>
       )}
+      <StudentMatches academyId={academyId} studentId={studentId} canCreate={student.isActive} basePath={`/mi-alumno/${studentId}`} />
       <MyStudentAttendance marks={marks} />
     </>
   )

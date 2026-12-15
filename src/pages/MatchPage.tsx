@@ -16,7 +16,7 @@ export function MatchPage() {
       </Button>
       <StaffOnly>
         {/* key: a different match starts from a clean state. */}
-        <MatchDetail key={matchId} studentId={studentId} matchId={matchId} />
+        <MatchDetail key={matchId} studentId={studentId} matchId={matchId} basePath={`/alumnos/${studentId}`} />
       </StaffOnly>
     </>
   )

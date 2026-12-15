@@ -14,10 +14,12 @@ type StudentMatchesProps = {
   academyId: string
   studentId: string
   canCreate: boolean
+  // Where this student's pages live: "/alumnos/<id>" or "/mi-alumno/<id>".
+  basePath: string
 }
 
 // "Partidos" section of the student page: win/loss record and the full log.
-export function StudentMatches({ academyId, studentId, canCreate }: StudentMatchesProps) {
+export function StudentMatches({ academyId, studentId, canCreate, basePath }: StudentMatchesProps) {
   // undefined = loading.
   const [matches, setMatches] = useState<Match[] | undefined>(undefined)
   const [error, setError] = useState<string | null>(null)
@@ -56,7 +58,7 @@ export function StudentMatches({ academyId, studentId, canCreate }: StudentMatch
       <h2 className="text-xl font-bold">Partidos</h2>
       {canCreate && (
         <Button asChild size="lg">
-          <Link to={`/alumnos/${studentId}/partidos/nuevo`}>+ Registrar partido</Link>
+          <Link to={`${basePath}/partidos/nuevo`}>+ Registrar partido</Link>
         </Button>
       )}
 
@@ -74,13 +76,14 @@ export function StudentMatches({ academyId, studentId, canCreate }: StudentMatch
             {matches.map((match) => (
               <li key={match.id}>
                 <Link
-                  to={`/alumnos/${studentId}/partidos/${match.id}`}
+                  to={`${basePath}/partidos/${match.id}`}
                   className="flex min-h-14 items-center justify-between gap-3 rounded-lg border-2 px-4 py-3"
                 >
                   <span className="flex min-w-0 flex-col">
                     <span className="truncate text-lg font-semibold">vs. {match.opponent}</span>
                     <span className="truncate text-sm text-muted-foreground">
                       {formatMatchDate(match.playedOn)} · {match.tournament ?? 'Amistoso'}
+                      {match.recordedByFamily && ' · Registrado por la familia'}
                     </span>
                   </span>
                   <span className="flex shrink-0 items-center gap-2">

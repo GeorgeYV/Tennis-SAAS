@@ -89,7 +89,7 @@ export function FamilyHome() {
                           {newCount === 1 ? '1 novedad' : `${newCount} novedades`}
                         </p>
                       )}
-                      <p className="font-semibold text-primary">Ver horario, asistencia y progreso</p>
+                      <p className="font-semibold text-primary">Ver horario, progreso y partidos</p>
                     </div>
                     <ChevronRight className="size-6 shrink-0" aria-hidden />
                   </Link>

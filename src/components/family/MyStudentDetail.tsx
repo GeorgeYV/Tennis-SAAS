@@ -98,7 +98,8 @@ export function MyStudentDetail({ studentId }: { studentId: string }) {
   }, [academyId, studentId])
 
   useEffect(() => {
-    const loadId = ++latestLoad.current
+    const loads = latestLoad
+    const loadId = ++loads.current
     loadData(academyId, studentId)
       .then((result) => {
         if (loadId === latestLoad.current) {
@@ -111,7 +112,7 @@ export function MyStudentDetail({ studentId }: { studentId: string }) {
       })
     // Leaving the page cancels any pending load (and so its "seen" mark).
     return () => {
-      latestLoad.current++
+      loads.current++
     }
   }, [academyId, studentId])
 

@@ -108,7 +108,7 @@ create policy "Families read student videos"
 
 -- ---------------------------------------------------------------------------
 -- "Nuevo": when each family account last opened each student's feed.
--- Only reachable through the two functions below.
+-- Only reachable through the functions below.
 -- ---------------------------------------------------------------------------
 create table if not exists public.family_feed_seen (
   student_id uuid not null,
@@ -121,16 +121,21 @@ create table if not exists public.family_feed_seen (
 alter table public.family_feed_seen enable row level security;
 revoke all on public.family_feed_seen from anon, authenticated;
 
--- Marks the feed of a linked student as seen now and returns the previous
--- time (null the first time), so the app can tag what is newer as "Nuevo".
-create or replace function public.mark_feed_seen(p_student_id uuid)
-returns timestamptz
+-- Opening a student's page takes two steps, so nothing the page did not load
+-- is marked as seen:
+--   1. get_feed_visit: the previous visit (null the first time), to tag what
+--      is newer as "Nuevo", and the server time before the page loads.
+--   2. mark_feed_seen: after the page loaded, records that server time.
+-- seen_at only moves forward and never past the current time.
+drop function if exists public.mark_feed_seen(uuid);
+
+create or replace function public.get_feed_visit(p_student_id uuid)
+returns table (previous_visit timestamptz, load_started_at timestamptz)
 language plpgsql
+stable
 security definer
 set search_path = ''
 as $$
-declare
-  v_previous timestamptz;
 begin
   if not exists (
     select 1 from public.student_family_links l
@@ -139,15 +144,35 @@ begin
     raise exception 'Student not linked' using errcode = '42501';
   end if;
 
-  select f.seen_at into v_previous
-  from public.family_feed_seen f
-  where f.student_id = p_student_id and f.user_id = auth.uid();
+  return query
+  select (
+    select f.seen_at from public.family_feed_seen f
+    where f.student_id = p_student_id and f.user_id = auth.uid()
+  ), clock_timestamp();
+end;
+$$;
+
+create or replace function public.mark_feed_seen(p_student_id uuid, p_seen_at timestamptz)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if not exists (
+    select 1 from public.student_family_links l
+    where l.student_id = p_student_id and l.user_id = auth.uid()
+  ) then
+    raise exception 'Student not linked' using errcode = '42501';
+  end if;
+  if p_seen_at is null then
+    raise exception 'Invalid time' using errcode = '22023';
+  end if;
 
   insert into public.family_feed_seen (student_id, user_id, seen_at)
-  values (p_student_id, auth.uid(), now())
-  on conflict (student_id, user_id) do update set seen_at = excluded.seen_at;
-
-  return v_previous;
+  values (p_student_id, auth.uid(), least(p_seen_at, now()))
+  on conflict (student_id, user_id) do update
+    set seen_at = greatest(public.family_feed_seen.seen_at, excluded.seen_at);
 end;
 $$;
 
@@ -176,7 +201,9 @@ as $$
   where l.user_id = auth.uid();
 $$;
 
-revoke all on function public.mark_feed_seen(uuid) from public, anon;
+revoke all on function public.get_feed_visit(uuid) from public, anon;
+revoke all on function public.mark_feed_seen(uuid, timestamptz) from public, anon;
 revoke all on function public.list_my_feed_news() from public, anon;
-grant execute on function public.mark_feed_seen(uuid) to authenticated;
+grant execute on function public.get_feed_visit(uuid) to authenticated;
+grant execute on function public.mark_feed_seen(uuid, timestamptz) to authenticated;
 grant execute on function public.list_my_feed_news() to authenticated;

@@ -37,23 +37,23 @@ export async function listMyFeedNews(): Promise<Map<string, number>> {
   return new Map((data as { student_id: string; new_count: number }[]).map((row) => [row.student_id, row.new_count]))
 }
 
-// Marks the student's feed as seen and returns the previous visit (null the
-// first time). Calls within a short time share one answer, so a page that
-// loads twice (retry, development double render) still shows "Nuevo".
-const recentMarks = new Map<string, { at: number; result: Promise<string | null> }>()
+export type FeedVisit = {
+  previousVisit: string | null // null the first time
+  loadStartedAt: string // server time, taken before the page loads
+}
 
-export function markFeedSeen(studentId: string): Promise<string | null> {
-  const recent = recentMarks.get(studentId)
-  if (recent && Date.now() - recent.at < 60_000) return recent.result
-  const result = (async () => {
-    const { data, error } = await supabase.rpc('mark_feed_seen', { p_student_id: studentId })
-    if (error) throw error
-    return data as string | null
-  })()
-  recentMarks.set(studentId, { at: Date.now(), result })
-  // A failed call may be retried right away.
-  result.catch(() => recentMarks.delete(studentId))
-  return result
+// Step 1 of a visit, before loading the page. Changes nothing.
+export async function getFeedVisit(studentId: string): Promise<FeedVisit> {
+  const { data, error } = await supabase.rpc('get_feed_visit', { p_student_id: studentId })
+  if (error) throw error
+  const row = (data as { previous_visit: string | null; load_started_at: string }[])[0]
+  return { previousVisit: row.previous_visit, loadStartedAt: row.load_started_at }
+}
+
+// Step 2, once the page loaded: what existed before loadStartedAt was shown.
+export async function markFeedSeen(studentId: string, loadStartedAt: string): Promise<void> {
+  const { error } = await supabase.rpc('mark_feed_seen', { p_student_id: studentId, p_seen_at: loadStartedAt })
+  if (error) throw error
 }
 
 // True when an item appeared after the previous visit (always on the first).

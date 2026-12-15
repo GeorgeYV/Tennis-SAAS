@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { toSpanishError } from '@/lib/errorMessage'
 import { listStudentEvaluations, type Evaluation } from '@/services/evaluations'
 import { listMyStudents, type MyStudent } from '@/services/family'
-import { listSharedNotes, markFeedSeen, type SharedNote } from '@/services/familyFeed'
+import { getFeedVisit, listSharedNotes, markFeedSeen, type SharedNote } from '@/services/familyFeed'
 import { listMyAttendance, listMySchedules, type MyAttendanceMark, type MyScheduleSlot } from '@/services/familyPortal'
 import { listStudentVideos, type StudentVideo } from '@/services/videos'
 
@@ -27,17 +27,22 @@ type Data = {
 }
 
 async function loadData(academyId: string, studentId: string): Promise<Data> {
-  const [students, slots, marks, evaluations, notes, videos] = await Promise.all([
-    listMyStudents(),
+  const students = await listMyStudents()
+  const student = students.find((s) => s.id === studentId) ?? null
+  // Not linked: show the "not found" message, without loading the rest.
+  if (!student) return { student, slots: [], marks: [], evaluations: [], notes: [], videos: [], previousVisit: null }
+
+  const visit = await getFeedVisit(studentId)
+  const [slots, marks, evaluations, notes, videos] = await Promise.all([
     listMySchedules(),
     listMyAttendance(studentId),
     listStudentEvaluations(academyId, studentId),
     listSharedNotes(academyId, studentId),
     listStudentVideos(academyId, studentId),
   ])
-  const student = students.find((s) => s.id === studentId) ?? null
-  // Only for a linked student; done last so "Nuevo" covers what was loaded.
-  const previousVisit = student ? await markFeedSeen(studentId) : null
+  // Everything up to loadStartedAt is now on screen. If this fails, the items
+  // just stay "Nuevo" until the next visit: not worth an error.
+  await markFeedSeen(studentId, visit.loadStartedAt).catch(() => undefined)
   return {
     student,
     slots: slots.filter((slot) => slot.studentId === studentId),
@@ -46,7 +51,7 @@ async function loadData(academyId: string, studentId: string): Promise<Data> {
     evaluations: evaluations.filter((e) => e.isPublished),
     notes,
     videos,
-    previousVisit,
+    previousVisit: visit.previousVisit,
   }
 }
 

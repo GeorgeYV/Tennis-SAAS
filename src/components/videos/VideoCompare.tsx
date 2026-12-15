@@ -124,7 +124,7 @@ export function VideoCompare({ studentId }: { studentId: string }) {
     if (together.current) both((video) => video !== stalled && video.pause())
   }
 
-  // Temporary links expire after an hour: on a playback error, ask for a new
+  // Temporary links expire after 15 minutes: on a playback error, ask for a new
   // one (at most once a minute per video, so a broken file cannot loop).
   const renewedAt = useRef(new Map<string, number>())
 

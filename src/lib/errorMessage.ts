@@ -39,6 +39,8 @@ export function toSpanishError(error: unknown): string {
   if (message.includes('Alert not found')) return 'Esta alerta ya fue revisada.'
   if (message.includes('Evaluation is published')) return 'Esta evaluación ya está publicada y no se puede editar.'
   if (message.includes('evaluation not deleted')) return 'Solo el director puede eliminar una evaluación publicada.'
+  if (message.includes('Note already saved with other sharing'))
+    return 'La nota ya se había guardado, pero con otra opción de «Compartir con la familia». Recarga para verla y cámbiala desde la lista si hace falta.'
   if (message.includes('Note already saved with other text'))
     return 'La nota ya se había guardado con el texto anterior. Recarga para verla y borra o escribe otra si hace falta.'
   if (message.includes('note not deleted')) return 'Solo quien escribió la nota o el director pueden borrarla.'

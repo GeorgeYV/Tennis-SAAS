@@ -1,4 +1,4 @@
-import { contrastTextColor, mixWithWhite } from '@/lib/brandColor'
+import { contrastTextColor, DEFAULT_BRAND_COLOR, mixWithWhite } from '@/lib/brandColor'
 
 import type { HourCell } from './computeOccupancy'
 
@@ -19,6 +19,9 @@ type OccupancyGridProps = {
 // Day × hour table. The number is how many courts have a class in that hour;
 // the darker the cell, the more court time is used.
 export function OccupancyGrid({ hours, grid, totalCourts, brandColor }: OccupancyGridProps) {
+  // A light brand colour (e.g. white) would make every shade look the same,
+  // so those academies get the default green for the heatmap.
+  const heatColor = contrastTextColor(brandColor) === '#000000' ? DEFAULT_BRAND_COLOR : brandColor
   return (
     <table className="w-full table-fixed border-separate border-spacing-0.5 text-center text-sm">
       <caption className="sr-only">Canchas ocupadas por día y hora, de {totalCourts}</caption>
@@ -46,7 +49,7 @@ export function OccupancyGrid({ hours, grid, totalCourts, brandColor }: Occupanc
               const cell = day[row]
               const percent = Math.round(cell.share * 100)
               // Text colour is picked from the actual blended background.
-              const background = mixWithWhite(brandColor, cell.share)
+              const background = mixWithWhite(heatColor, cell.share)
               const description = `${DAY_NAMES[col]} ${hourLabel(start)}: ${cell.busyCourts} de ${totalCourts} canchas, ${percent} % ocupado`
               return (
                 <td

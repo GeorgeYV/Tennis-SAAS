@@ -71,6 +71,23 @@ function toRow(input: GroupInput) {
   return { name: input.name, coach_membership_id: input.coachMembershipId, court_id: input.courtId }
 }
 
+export type GroupSlots = Pick<Group, 'id' | 'courtId' | 'isActive' | 'schedules'>
+
+// Only what court occupancy needs (no names or rosters). RLS: staff only.
+export async function listGroupSlots(academyId: string): Promise<GroupSlots[]> {
+  const { data, error } = await supabase
+    .from('groups')
+    .select('id, court_id, is_active, group_schedules(id, weekday, start_time, end_time)')
+    .eq('academy_id', academyId)
+  if (error) throw error
+  return (data as Pick<GroupRow, 'id' | 'court_id' | 'is_active' | 'group_schedules'>[]).map((row) => ({
+    id: row.id,
+    courtId: row.court_id,
+    isActive: row.is_active,
+    schedules: row.group_schedules.map(toSchedule),
+  }))
+}
+
 // Active groups first, then by name. RLS only returns rows to staff.
 export async function listGroups(academyId: string): Promise<Group[]> {
   const { data, error } = await supabase.from('groups').select(GROUP_COLUMNS).eq('academy_id', academyId)

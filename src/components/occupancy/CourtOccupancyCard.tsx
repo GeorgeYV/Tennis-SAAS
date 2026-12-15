@@ -8,7 +8,7 @@ import { DEFAULT_BRAND_COLOR } from '@/lib/brandColor'
 import { toSpanishError } from '@/lib/errorMessage'
 import { getOpeningHours, type OpeningHours } from '@/services/academies'
 import { listCourts } from '@/services/courts'
-import { listGroups } from '@/services/groups'
+import { listGroupSlots } from '@/services/groups'
 
 import { computeOccupancy, type Occupancy } from './computeOccupancy'
 import { OccupancyGrid } from './OccupancyGrid'
@@ -21,7 +21,7 @@ export function CourtOccupancyCard({ academyId }: { academyId: string }) {
 
   useEffect(() => {
     let cancelled = false
-    Promise.all([getOpeningHours(academyId), listCourts(academyId), listGroups(academyId)])
+    Promise.all([getOpeningHours(academyId), listCourts(academyId), listGroupSlots(academyId)])
       .then(([hours, courts, groups]) => {
         if (cancelled) return
         setData({ hours, occupancy: computeOccupancy(courts, groups, hours) })

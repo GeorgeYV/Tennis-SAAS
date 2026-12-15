@@ -1,5 +1,5 @@
 import type { Court } from '@/services/courts'
-import type { Group } from '@/services/groups'
+import type { GroupSlots } from '@/services/groups'
 import type { OpeningHours } from '@/services/academies'
 
 export type CourtOccupancy = {
@@ -54,7 +54,7 @@ function overlap([start, end]: Interval, from: number, to: number): number {
 }
 
 // Weekly occupancy from the groups' regular schedules (not one-off sessions).
-export function computeOccupancy(courts: Court[], groups: Group[], hours: OpeningHours): Occupancy {
+export function computeOccupancy(courts: Court[], groups: GroupSlots[], hours: OpeningHours): Occupancy {
   const opens = toMinutes(hours.opensAt)
   const closes = toMinutes(hours.closesAt)
   const activeCourts = courts.filter((c) => c.isActive)

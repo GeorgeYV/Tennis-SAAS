@@ -1,4 +1,6 @@
+import { ChevronRight } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router'
 
 import { PageHeader } from '@/components/layout/PageHeader'
 import { Button } from '@/components/ui/button'
@@ -58,12 +60,21 @@ export function FamilyHome() {
         {students && students.length > 0 && (
           <ul className="flex flex-col gap-3">
             {students.map((student) => (
-              <li key={student.id} className="rounded-lg border-2 p-4">
-                <p className="text-lg font-bold">
-                  {student.firstName} {student.lastName}
-                </p>
-                {student.level && <p className="text-muted-foreground">Nivel: {student.level}</p>}
-                {!student.isActive && <p className="text-muted-foreground">De baja en la academia</p>}
+              <li key={student.id}>
+                <Link
+                  to={`/mi-alumno/${student.id}`}
+                  className="flex items-center justify-between gap-3 rounded-lg border-2 p-4 hover:bg-muted"
+                >
+                  <div>
+                    <p className="text-lg font-bold">
+                      {student.firstName} {student.lastName}
+                    </p>
+                    {student.level && <p className="text-muted-foreground">Nivel: {student.level}</p>}
+                    {!student.isActive && <p className="text-muted-foreground">De baja en la academia</p>}
+                    <p className="font-semibold text-primary">Ver horario y asistencia</p>
+                  </div>
+                  <ChevronRight className="size-6 shrink-0" aria-hidden />
+                </Link>
               </li>
             ))}
           </ul>

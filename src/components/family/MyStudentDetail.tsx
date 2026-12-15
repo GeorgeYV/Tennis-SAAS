@@ -109,6 +109,10 @@ export function MyStudentDetail({ studentId }: { studentId: string }) {
       .catch((err: unknown) => {
         if (loadId === latestLoad.current) setLoadError(toSpanishError(err))
       })
+    // Leaving the page cancels any pending load (and so its "seen" mark).
+    return () => {
+      latestLoad.current++
+    }
   }, [academyId, studentId])
 
   if (loadError) {

@@ -99,7 +99,7 @@ function OccupancyDetails({ occupancy }: { occupancy: Occupancy }) {
         <h3 className="mb-2 font-semibold">Por día y hora</h3>
         <OccupancyGrid hours={occupancy.hours} grid={occupancy.grid} totalCourts={occupancy.courts.length} brandColor={brandColor} />
         <p className="mt-2 text-sm text-muted-foreground">
-          El número indica cuántas canchas tienen clase en esa hora. Más oscuro = más ocupado. Toca o pasa el cursor por una casilla para ver el %.
+          El número indica cuántas canchas tienen clase en esa hora. Más oscuro = más ocupado. Toca una casilla para ver el detalle.
         </p>
       </div>
     </>

@@ -11,6 +11,7 @@ import { toSpanishError } from '@/lib/errorMessage'
 import { deleteEvaluation, getEvaluation, updateEvaluation, type Evaluation, type EvaluationInput } from '@/services/evaluations'
 
 import { EvaluationForm } from './EvaluationForm'
+import { usePreviousEvaluation } from './usePreviousEvaluation'
 import { EvaluationSummary } from './EvaluationSummary'
 import { formatEvaluationDate } from './evaluationAreas'
 
@@ -38,6 +39,7 @@ export function EvaluationDetail({ studentId, evaluationId }: EvaluationDetailPr
   )
   const [deleting, setDeleting] = useState(false)
   const studentPath = studentSectionPath(studentId, 'progreso')
+  const previous = usePreviousEvaluation(academyId, studentId, evaluationId)
 
   const load = useCallback(
     (isCurrent: () => boolean = () => true) => {
@@ -139,7 +141,7 @@ export function EvaluationDetail({ studentId, evaluationId }: EvaluationDetailPr
           {evaluation.isPublished ? (
             <EvaluationSummary evaluation={evaluation} />
           ) : (
-            <EvaluationForm initial={evaluation} onSubmit={handleSave} onCancel={() => navigate(studentPath)} />
+            <EvaluationForm initial={evaluation} previous={previous} onSubmit={handleSave} onCancel={() => navigate(studentPath)} />
           )}
         </CardContent>
       </Card>

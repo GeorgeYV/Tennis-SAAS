@@ -1,4 +1,5 @@
-import { ArrowDown, ArrowUp, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronDown, ChevronUp, Trash2 } from 'lucide-react'
+import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -17,9 +18,12 @@ type BlockEditorProps = {
   onRemove: () => void
 }
 
-// One time block of the plan: name, minutes, objective and move/remove buttons.
+// One time block of the plan: name, minutes and move/remove buttons. The
+// objective is folded to one line until tapped, to keep long plans short.
 export function BlockEditor({ block, index, isFirst, isLast, onChange, onMove, onRemove }: BlockEditorProps) {
   const id = `block-${block.key}`
+  const [objectiveOpen, setObjectiveOpen] = useState(false)
+  const objective = block.objective.trim()
   return (
     <li className="flex flex-col gap-3 rounded-lg border-2 p-3">
       <div className="flex items-center gap-2">
@@ -46,10 +50,13 @@ export function BlockEditor({ block, index, isFirst, isLast, onChange, onMove, o
         </div>
       </div>
 
-      <div className="flex items-end gap-2">
-        <div className="flex w-28 flex-col gap-1">
-          <Label htmlFor={`${id}-minutes`}>Minutos</Label>
+      <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2">
+          <Label htmlFor={`${id}-minutes`} className="sr-only">
+            Minutos del bloque {index + 1}
+          </Label>
           <Input
+            className="w-20"
             id={`${id}-minutes`}
             type="number"
             inputMode="numeric"
@@ -58,6 +65,9 @@ export function BlockEditor({ block, index, isFirst, isLast, onChange, onMove, o
             value={block.minutes}
             onChange={(e) => onChange({ minutes: e.target.value })}
           />
+          <span aria-hidden className="font-semibold">
+            min
+          </span>
         </div>
         <div className="ml-auto flex gap-2">
           <Button type="button" size="icon" variant="outline" disabled={isFirst} onClick={() => onMove(-1)} aria-label={`Subir bloque ${index + 1}`}>
@@ -72,17 +82,37 @@ export function BlockEditor({ block, index, isFirst, isLast, onChange, onMove, o
         </div>
       </div>
 
-      <div className="flex flex-col gap-1">
-        <Label htmlFor={`${id}-objective`}>Objetivo (opcional)</Label>
-        <Textarea
-          id={`${id}-objective`}
-          value={block.objective}
-          onChange={(e) => onChange({ objective: e.target.value })}
-          maxLength={500}
-          rows={2}
-          placeholder="Qué debe lograr el grupo en este bloque"
-        />
-      </div>
+      <button
+        type="button"
+        aria-expanded={objectiveOpen}
+        aria-controls={`${id}-objective`}
+        onClick={() => setObjectiveOpen((open) => !open)}
+        className="flex min-h-11 items-center gap-2 rounded-md text-left text-sm font-semibold hover:bg-accent"
+      >
+        {objectiveOpen ? <ChevronUp className="size-5 shrink-0" aria-hidden /> : <ChevronDown className="size-5 shrink-0" aria-hidden />}
+        {objective ? (
+          <span className="min-w-0 truncate">
+            Objetivo: <span className="font-normal">{objective}</span>
+          </span>
+        ) : (
+          <span className="text-muted-foreground">Añadir objetivo (opcional)</span>
+        )}
+      </button>
+      {objectiveOpen && (
+        <div className="flex flex-col gap-1">
+          <Label htmlFor={`${id}-objective`} className="sr-only">
+            Objetivo del bloque {index + 1}
+          </Label>
+          <Textarea
+            id={`${id}-objective`}
+            value={block.objective}
+            onChange={(e) => onChange({ objective: e.target.value })}
+            maxLength={500}
+            rows={2}
+            placeholder="Qué debe lograr el grupo en este bloque"
+          />
+        </div>
+      )}
     </li>
   )
 }

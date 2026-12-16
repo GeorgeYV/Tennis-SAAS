@@ -82,7 +82,7 @@ export function PlanBuilder({ session, drills, onSaved }: PlanBuilderProps) {
   return (
     <div className="flex flex-col gap-6 lg:grid lg:grid-cols-2 lg:items-start">
       <section aria-labelledby="plan-title" className="flex flex-col gap-3 lg:order-2">
-        <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-10 flex flex-col gap-1 rounded-lg border-2 bg-background p-3">
+        <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-10 lg:top-4 flex flex-col gap-1 rounded-lg border-2 bg-background p-3">
           <div className="flex items-baseline justify-between gap-2">
             <h2 id="plan-title" className="text-xl font-bold">
               Plan de la clase
@@ -140,7 +140,11 @@ export function PlanBuilder({ session, drills, onSaved }: PlanBuilderProps) {
         {unsaved && !saving && <p className="text-sm text-muted-foreground">Tienes cambios sin guardar.</p>}
       </section>
 
-      <section aria-labelledby="library-title" className="flex flex-col gap-3 lg:order-1">
+      {/* On desktop the library stays in view (with its own scroll) while the plan grows. */}
+      <section
+        aria-labelledby="library-title"
+        className="flex flex-col gap-3 lg:sticky lg:top-4 lg:order-1 lg:max-h-[calc(100dvh-2rem)] lg:overflow-y-auto lg:pr-1"
+      >
         <h2 id="library-title" className="text-xl font-bold">
           Añadir ejercicio
         </h2>

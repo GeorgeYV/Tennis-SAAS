@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 import { NoteForm } from '@/components/notes/NoteForm'
 import { Button } from '@/components/ui/button'
@@ -13,12 +13,14 @@ type AttendanceListProps = {
   sessionId: string
   students: StudentName[]
   initial: Map<string, AttendanceStatus>
+  // Tells the page how many students are unmarked and if a save is running.
+  onProgress?: (unmarked: number, busy: boolean) => void
 }
 
 // Each tap is saved at once. The screen updates first and goes back to the
 // previous mark if the save fails. A student's buttons are locked while
 // their mark is saving, so saves never overlap.
-export function AttendanceList({ academyId, sessionId, students, initial }: AttendanceListProps) {
+export function AttendanceList({ academyId, sessionId, students, initial, onProgress }: AttendanceListProps) {
   const [marks, setMarks] = useState(() => new Map(initial))
   const [saving, setSaving] = useState<Set<string>>(() => new Set())
   const [error, setError] = useState<string | null>(null)
@@ -90,6 +92,10 @@ export function AttendanceList({ academyId, sessionId, students, initial }: Atte
   }
 
   const unmarked = students.filter((s) => !marks.has(s.id))
+  const busy = bulkBusy || saving.size > 0
+  useEffect(() => {
+    onProgress?.(unmarked.length, busy)
+  }, [onProgress, unmarked.length, busy])
   const count = (status: AttendanceStatus) => students.filter((s) => marks.get(s.id) === status).length
 
   if (students.length === 0) {

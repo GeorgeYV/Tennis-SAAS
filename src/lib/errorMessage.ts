@@ -16,6 +16,9 @@ export function toSpanishError(error: unknown): string {
   if (message.includes('membership check failed'))
     return 'No pudimos confirmar si se guardó. Recarga la página antes de volver a intentarlo.'
   if (message.includes('Invalid display name')) return 'Escribe tu nombre (al menos 2 caracteres).'
+  if (message.includes('academies_opening_hours_check'))
+    return 'La hora de cierre debe ser posterior a la de apertura, en horas exactas o medias horas.'
+  if (message.includes('Opening hours not saved')) return 'No se pudo guardar el horario. Solo el director puede cambiarlo.'
   if (message.includes('Only owners can see the dashboard')) return 'El panel es solo para el director.'
   if (message.includes('Invalid time zone') || message.includes('Invalid date'))
     return 'La fecha u hora de tu dispositivo no es correcta. Revísala y vuelve a intentarlo.'

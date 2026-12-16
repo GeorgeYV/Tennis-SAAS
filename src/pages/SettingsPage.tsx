@@ -2,6 +2,7 @@ import { useLocation, useSearchParams } from 'react-router'
 
 import { useSession } from '@/app/useSession'
 import { BrandingForm, type BrandingFormValues } from '@/components/academy/BrandingForm'
+import { OpeningHoursForm } from '@/components/academy/OpeningHoursForm'
 import { CoachesSection } from '@/components/coaches/CoachesSection'
 import { CourtsSection } from '@/components/courts/CourtsSection'
 import { PageHeader } from '@/components/layout/PageHeader'
@@ -55,9 +56,12 @@ export function SettingsPage() {
           </Card>
         )}
 
-        {role === 'owner' && <CourtsSection key={academy.id} academyId={academy.id} />}
+        {/* Sibling keys must differ: equal keys can make React render a card twice. */}
+        {role === 'owner' && <OpeningHoursForm key={`hours-${academy.id}`} academyId={academy.id} />}
 
-        {role === 'owner' && <CoachesSection key={academy.id} academyId={academy.id} />}
+        {role === 'owner' && <CourtsSection key={`courts-${academy.id}`} academyId={academy.id} />}
+
+        {role === 'owner' && <CoachesSection key={`coaches-${academy.id}`} academyId={academy.id} />}
 
         <Card>
           <CardHeader>

@@ -17,6 +17,16 @@ export async function listAttendance(sessionId: string): Promise<Map<string, Att
   return new Map((data as { student_id: string; status: AttendanceStatus }[]).map((r) => [r.student_id, r.status]))
 }
 
+// How many students have a mark in each session (for "5/6" on Today's cards).
+export async function countMarksBySession(sessionIds: string[]): Promise<Map<string, number>> {
+  const counts = new Map<string, number>()
+  if (sessionIds.length === 0) return counts
+  const { data, error } = await supabase.from('attendance').select('session_id').in('session_id', sessionIds)
+  if (error) throw error
+  for (const row of data as { session_id: string }[]) counts.set(row.session_id, (counts.get(row.session_id) ?? 0) + 1)
+  return counts
+}
+
 // Inserts or changes one mark. The database opens the 3-absences alert.
 // With onlyIfUnmarked, an existing mark (e.g. from a colleague) is kept.
 export async function setAttendance(

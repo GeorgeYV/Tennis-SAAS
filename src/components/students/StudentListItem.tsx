@@ -5,7 +5,7 @@ import type { Student } from '@/services/students'
 
 import { ageFromBirthDate, fullName, HAND_LABELS } from './studentFormat'
 
-export function StudentListItem({ student }: { student: Student }) {
+export function StudentListItem({ student, groupNames }: { student: Student; groupNames: string[] }) {
   const age = ageFromBirthDate(student.birthDate)
   const details = [
     student.level,
@@ -23,6 +23,7 @@ export function StudentListItem({ student }: { student: Student }) {
         <div className="min-w-0 flex-1">
           <p className="truncate text-lg font-bold">{fullName(student)}</p>
           {details.length > 0 && <p className="truncate text-muted-foreground">{details.join(' · ')}</p>}
+          {groupNames.length > 0 && <p className="truncate text-muted-foreground">{groupNames.join(', ')}</p>}
         </div>
         <ChevronRight className="size-6 shrink-0 text-muted-foreground" aria-hidden />
       </Link>

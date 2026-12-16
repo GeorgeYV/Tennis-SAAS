@@ -7,6 +7,9 @@ export function toSpanishError(error: unknown): string {
   if (message.includes('Password should be')) return 'La contraseña debe tener al menos 6 caracteres.'
   if (message.includes('Failed to fetch') || message.includes('NetworkError') || message.includes('Load failed'))
     return 'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.'
+  if (message.includes('should be different from the old password'))
+    return 'La nueva contraseña debe ser distinta de la anterior.'
+  if (message.includes('Auth session missing')) return 'El enlace caducó. Pide uno nuevo desde «¿Olvidaste tu contraseña?».'
   if (message.includes('rate limit')) return 'Demasiados intentos. Espera unos minutos y vuelve a probar.'
   if (message.includes('exceeded the maximum allowed size')) return 'El archivo es demasiado grande (imágenes: máximo 2 MB; videos: máximo 50 MB).'
   if (message.includes('mime type')) return 'Formato no permitido. Imágenes: PNG, JPG o WebP. Videos: MP4, MOV, WebM o 3GP.'

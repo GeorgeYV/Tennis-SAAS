@@ -22,6 +22,20 @@ export async function signIn(email: string, password: string): Promise<void> {
   if (error) throw error
 }
 
+// The email link opens /nueva-contrasena signed in, where the user picks a
+// new password. That URL must be listed in Supabase Auth > URL Configuration.
+export async function requestPasswordReset(email: string): Promise<void> {
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${window.location.origin}/nueva-contrasena`,
+  })
+  if (error) throw error
+}
+
+export async function updatePassword(password: string): Promise<void> {
+  const { error } = await supabase.auth.updateUser({ password })
+  if (error) throw error
+}
+
 export async function signOut(): Promise<void> {
   const { error } = await supabase.auth.signOut()
   if (error) throw error

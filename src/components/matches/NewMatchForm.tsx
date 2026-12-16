@@ -7,12 +7,21 @@ import { createMatch, type MatchInput } from '@/services/matches'
 import { MatchForm } from './MatchForm'
 
 // basePath: the student's page, "/alumnos/<id>" or "/mi-alumno/<id>".
-export function NewMatchForm({ studentId, basePath }: { studentId: string; basePath: string }) {
+// backPath: where to return after saving (defaults to basePath).
+export function NewMatchForm({
+  studentId,
+  basePath,
+  backPath,
+}: {
+  studentId: string
+  basePath: string
+  backPath?: string
+}) {
   const { membership } = useSession()
   const navigate = useNavigate()
   // One id per form: a retry after a lost answer finds the stored match.
   const [matchId] = useState(() => crypto.randomUUID())
-  const studentPath = basePath
+  const studentPath = backPath ?? basePath
   // Lets a slow save skip navigation if the user already left.
   const mounted = useRef(true)
   useEffect(() => {

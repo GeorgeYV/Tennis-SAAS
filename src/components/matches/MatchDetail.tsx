@@ -18,12 +18,14 @@ type MatchDetailProps = {
   matchId: string
   // The student's page: "/alumnos/<id>" (staff) or "/mi-alumno/<id>" (family).
   basePath: string
+  // Where to go after deleting (defaults to basePath).
+  backPath?: string
 }
 
 // undefined = loading, null = not found.
 type Loaded = Match | null | undefined
 
-export function MatchDetail({ studentId, matchId, basePath }: MatchDetailProps) {
+export function MatchDetail({ studentId, matchId, basePath, backPath }: MatchDetailProps) {
   const { session, membership } = useSession()
   const navigate = useNavigate()
   const academyId = membership?.academy.id ?? ''
@@ -35,7 +37,7 @@ export function MatchDetail({ studentId, matchId, basePath }: MatchDetailProps) 
   const [editing, setEditing] = useState(false)
   const [deleteError, setDeleteError] = useState<string | null>(null)
   const [deleting, setDeleting] = useState(false)
-  const studentPath = basePath
+  const studentPath = backPath ?? basePath
 
   // Only the newest read may update the screen (reads can finish out of order).
   const requestId = useRef(0)

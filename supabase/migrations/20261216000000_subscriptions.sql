@@ -90,13 +90,15 @@ on conflict (academy_id) do nothing;
 -- State: 'trial' | 'active' | 'grace' | 'expired'.
 -- Access ends at the later of trial_ends_at and paid_until, plus 7 days of grace.
 -- ---------------------------------------------------------------------------
-create function public.subscription_state(p_academy_id uuid)
+create or replace function public.subscription_state(p_academy_id uuid)
 returns text
 language sql
 stable
 security definer
 set search_path = ''
 as $$
+  -- App users only learn the state of an academy where they are staff
+  -- (others get null). Admins in the SQL Editor have no auth.uid().
   select case
     when s.academy_id is null then 'expired'
     when now() < greatest(s.trial_ends_at, coalesce(s.paid_until, s.trial_ends_at)) then
@@ -105,7 +107,9 @@ as $$
     else 'expired'
   end
   from (select 1) as one
-  left join public.academy_subscriptions s on s.academy_id = p_academy_id;
+  left join public.academy_subscriptions s on s.academy_id = p_academy_id
+  where auth.uid() is null
+    or public.has_academy_role(p_academy_id, array['owner', 'coach']::public.academy_role[]);
 $$;
 
 revoke execute on function public.subscription_state(uuid) from public, anon;
@@ -116,14 +120,23 @@ grant execute on function public.subscription_state(uuid) to authenticated;
 -- users only (role "authenticated"); admins in the SQL Editor are not blocked.
 -- Existing data stays readable and editable; families are not affected.
 -- ---------------------------------------------------------------------------
-create function public.require_active_subscription()
+create or replace function public.require_active_subscription()
 returns trigger
 language plpgsql
 set search_path = ''
 as $$
+declare
+  v_exists boolean;
 begin
   if current_user = 'authenticated' and public.subscription_state(new.academy_id) = 'expired' then
-    raise exception 'Subscription expired' using errcode = '42501';
+    -- A retry of a save that already went through must still reach the
+    -- primary-key conflict, so the app can recover the existing row.
+    execute format('select exists (select 1 from %I.%I where id = $1)', tg_table_schema, tg_table_name)
+      into v_exists
+      using new.id;
+    if not v_exists then
+      raise exception 'Subscription expired' using errcode = '42501';
+    end if;
   end if;
   return new;
 end;

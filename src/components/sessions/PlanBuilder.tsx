@@ -1,8 +1,10 @@
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
 
+import { LeaveConfirmDialog } from '@/components/layout/LeaveConfirmDialog'
 import { Button } from '@/components/ui/button'
 import { toSpanishError } from '@/lib/errorMessage'
+import { useLeaveGuard } from '@/lib/useLeaveGuard'
 import { cn } from '@/lib/utils'
 import type { Drill } from '@/services/drills'
 import { saveSessionBlocks, type SessionBlock, type TrainingSession } from '@/services/sessions'
@@ -34,6 +36,7 @@ export function PlanBuilder({ session, drills, onSaved }: PlanBuilderProps) {
   const length = minutesBetween(session.startTime, session.endTime)
   const planned = draftMinutes(draft)
   const unsaved = uncertain || !sameBlocks(draft, session.blocks)
+  const leaveBlocker = useLeaveGuard(unsaved)
 
   function addBlock(block: Omit<DraftBlock, 'key'>, message: string) {
     if (draft.length >= MAX_BLOCKS) {
@@ -81,6 +84,11 @@ export function PlanBuilder({ session, drills, onSaved }: PlanBuilderProps) {
   const over = planned - length
   return (
     <div className="flex flex-col gap-6 lg:grid lg:grid-cols-2 lg:items-start">
+      <LeaveConfirmDialog
+        blocker={leaveBlocker}
+        title="¿Salir sin guardar el plan?"
+        message="Tienes cambios en el plan de la clase que aún no guardaste. Si sales, se perderán."
+      />
       <section aria-labelledby="plan-title" className="flex flex-col gap-3 lg:order-2">
         <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-10 lg:top-4 flex flex-col gap-1 rounded-lg border-2 bg-background p-3">
           <div className="flex items-baseline justify-between gap-2">

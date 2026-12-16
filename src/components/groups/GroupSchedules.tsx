@@ -1,4 +1,3 @@
-import { X } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -7,6 +6,7 @@ import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
 import type { GroupSchedule, Weekday } from '@/services/groups'
 
+import { RemovableRow } from './RemovableRow'
 import { scheduleLabel, WEEKDAY_LABELS, WEEKDAYS } from './groupFormat'
 
 type GroupSchedulesProps = {
@@ -60,18 +60,15 @@ export function GroupSchedules({ schedules, locked, onAdd, onRemove }: GroupSche
       ) : (
         <ul className="flex flex-col gap-2">
           {schedules.map((slot) => (
-            <li key={slot.id} className="flex min-h-14 items-center gap-3 rounded-lg border-2 px-4">
-              <span className="flex-1 text-lg font-semibold">{scheduleLabel(slot)}</span>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={`Quitar ${scheduleLabel(slot)}`}
-                disabled={locked}
-                onClick={() => void handleRemove(slot.id)}
-              >
-                <X aria-hidden />
-              </Button>
-            </li>
+            <RemovableRow
+              key={slot.id}
+              removeLabel={`Quitar ${scheduleLabel(slot)}`}
+              question={`¿Quitar el horario ${scheduleLabel(slot)}?`}
+              disabled={locked}
+              onRemove={() => handleRemove(slot.id)}
+            >
+              {scheduleLabel(slot)}
+            </RemovableRow>
           ))}
         </ul>
       )}

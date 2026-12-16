@@ -1,10 +1,12 @@
-import { Plus, X } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { useMemo, useState } from 'react'
 
 import { fullName, normalizeForSearch } from '@/components/students/studentFormat'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import type { Student } from '@/services/students'
+
+import { RemovableRow } from './RemovableRow'
 
 type GroupStudentsProps = {
   memberIds: string[]
@@ -51,24 +53,17 @@ export function GroupStudents({ memberIds, students, locked, onAdd, onRemove }: 
       ) : (
         <ul className="flex flex-col gap-2">
           {members.map((student) => (
-            <li
+            <RemovableRow
               key={student.id}
-              className={`flex min-h-14 items-center gap-3 rounded-lg border-2 px-4 ${student.isActive ? '' : 'opacity-60'}`}
+              removeLabel={`Quitar a ${fullName(student)} del grupo`}
+              question={`¿Quitar a ${fullName(student)} de este grupo?`}
+              disabled={locked}
+              dimmed={!student.isActive}
+              onRemove={() => run(onRemove(student.id))}
             >
-              <span className="flex-1 truncate text-lg font-semibold">
-                {fullName(student)}
-                {student.isActive ? '' : ' (de baja)'}
-              </span>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={`Quitar a ${fullName(student)} del grupo`}
-                disabled={locked}
-                onClick={() => void run(onRemove(student.id))}
-              >
-                <X aria-hidden />
-              </Button>
-            </li>
+              {fullName(student)}
+              {student.isActive ? '' : ' (de baja)'}
+            </RemovableRow>
           ))}
         </ul>
       )}

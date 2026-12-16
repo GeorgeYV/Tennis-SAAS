@@ -19,6 +19,8 @@ export function toSpanishError(error: unknown): string {
   if (message.includes('academies_opening_hours_check'))
     return 'La hora de cierre debe ser posterior a la de apertura, en horas exactas o medias horas.'
   if (message.includes('Opening hours not saved')) return 'No se pudo guardar el horario. Solo el director puede cambiarlo.'
+  if (message.includes('Subscription expired'))
+    return 'La suscripción de la academia venció: no se pueden crear alumnos ni sesiones nuevas. El director puede renovarla desde Ajustes.'
   if (message.includes('Only owners can see the dashboard')) return 'El panel es solo para el director.'
   if (message.includes('Invalid time zone') || message.includes('Invalid date'))
     return 'La fecha u hora de tu dispositivo no es correcta. Revísala y vuelve a intentarlo.'

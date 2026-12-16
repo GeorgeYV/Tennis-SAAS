@@ -6,6 +6,7 @@ import { OpeningHoursForm } from '@/components/academy/OpeningHoursForm'
 import { CoachesSection } from '@/components/coaches/CoachesSection'
 import { CourtsSection } from '@/components/courts/CourtsSection'
 import { PageHeader } from '@/components/layout/PageHeader'
+import { SubscriptionCard } from '@/components/subscription/SubscriptionCard'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { getLogoUrl, updateAcademyBranding, uploadAcademyLogo } from '@/services/academies'
@@ -62,6 +63,8 @@ export function SettingsPage() {
         {role === 'owner' && <CourtsSection key={`courts-${academy.id}`} academyId={academy.id} />}
 
         {role === 'owner' && <CoachesSection key={`coaches-${academy.id}`} academyId={academy.id} />}
+
+        {role === 'owner' && <SubscriptionCard key={`subscription-${academy.id}`} academyId={academy.id} />}
 
         <Card>
           <CardHeader>

@@ -6,6 +6,7 @@ import { studentSectionPath } from '@/components/students/studentSections'
 import { createEvaluation, type EvaluationInput } from '@/services/evaluations'
 
 import { EvaluationForm } from './EvaluationForm'
+import { usePreviousEvaluation } from './usePreviousEvaluation'
 
 export function NewEvaluationForm({ studentId }: { studentId: string }) {
   const { membership } = useSession()
@@ -13,6 +14,7 @@ export function NewEvaluationForm({ studentId }: { studentId: string }) {
   // One id per form: a retry after a lost answer finds the stored evaluation.
   const [evaluationId] = useState(() => crypto.randomUUID())
   const studentPath = studentSectionPath(studentId, 'progreso')
+  const previous = usePreviousEvaluation(membership?.academy.id ?? '', studentId)
 
   async function handleSubmit(values: EvaluationInput) {
     if (!membership) return
@@ -29,5 +31,5 @@ export function NewEvaluationForm({ studentId }: { studentId: string }) {
     navigate(studentPath, { replace: true })
   }
 
-  return <EvaluationForm onSubmit={handleSubmit} onCancel={() => navigate(studentPath)} />
+  return <EvaluationForm previous={previous} onSubmit={handleSubmit} onCancel={() => navigate(studentPath)} />
 }

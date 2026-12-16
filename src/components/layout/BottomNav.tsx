@@ -13,7 +13,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="Navegación principal"
-      className="fixed inset-x-0 bottom-0 z-50 border-t-2 bg-background pb-[env(safe-area-inset-bottom)]"
+      className="fixed inset-x-0 bottom-0 z-50 border-t-2 bg-background pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
       <ul className={cn('mx-auto grid max-w-3xl', GRID_COLUMNS[navItems.length] ?? 'grid-cols-4')}>
         {navItems.map(({ to, label, shortLabel, icon: Icon }) => (

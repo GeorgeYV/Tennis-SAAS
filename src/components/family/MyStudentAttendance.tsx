@@ -10,6 +10,10 @@ const STATUS: Record<AttendanceStatus, { label: string; className: string }> = {
 }
 
 // Latest attendance marks of one student, newest first, with a summary.
+function plural(count: number, one: string, many: string): string {
+  return `${count} ${count === 1 ? one : many}`
+}
+
 export function MyStudentAttendance({ marks }: { marks: MyAttendanceMark[] }) {
   const count = (status: AttendanceStatus) => marks.filter((mark) => mark.status === status).length
 
@@ -21,8 +25,9 @@ export function MyStudentAttendance({ marks }: { marks: MyAttendanceMark[] }) {
       ) : (
         <>
           <p className="font-semibold">
-            Últimas {marks.length} clases: {count('present')} presente, {count('absent')} ausente,{' '}
-            {count('excused')} justificado
+            {marks.length === 1 ? 'Última clase' : `Últimas ${marks.length} clases`}:{' '}
+            {plural(count('present'), 'presente', 'presentes')}, {plural(count('absent'), 'ausente', 'ausentes')},{' '}
+            {plural(count('excused'), 'justificado', 'justificados')}
           </p>
           <ul className="flex flex-col gap-2">
             {marks.map((mark) => (

@@ -4,7 +4,7 @@ import type { MyScheduleSlot } from '@/services/familyPortal'
 // Weekly classes of one student, as the family sees them.
 export function MyStudentSchedule({ slots }: { slots: MyScheduleSlot[] }) {
   return (
-    <section className="flex flex-col gap-3">
+    <section className="mt-8 flex flex-col gap-3">
       <h2 className="text-xl font-bold">Horario</h2>
       {slots.length === 0 ? (
         <p className="rounded-lg border-2 p-4 text-muted-foreground">Todavía no tiene clases asignadas.</p>

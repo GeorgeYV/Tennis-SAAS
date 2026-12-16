@@ -6,28 +6,35 @@ import { useSession } from '@/app/useSession'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { toSpanishError } from '@/lib/errorMessage'
+import { listGroups, type Group } from '@/services/groups'
 import { listStudents, type Student } from '@/services/students'
 
+import { StudentFilters } from './StudentFilters'
 import { StudentListItem } from './StudentListItem'
-import { fullName, normalizeForSearch } from './studentFormat'
+import { distinctLevels, filterStudents, groupNamesByStudent } from './studentFilters'
 
-// Student list with search and a toggle for deactivated students.
+// Student list with search, group and level filters, and a toggle for
+// deactivated students.
 export function StudentsList() {
   const { membership } = useSession()
   const academyId = membership?.academy.id
   const [students, setStudents] = useState<Student[] | null>(null)
+  const [groups, setGroups] = useState<Group[]>([])
   const [error, setError] = useState<string | null>(null)
   const [query, setQuery] = useState('')
+  const [groupId, setGroupId] = useState('')
+  const [level, setLevel] = useState('')
   const [showInactive, setShowInactive] = useState(false)
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
     if (!academyId) return
     let cancelled = false
-    listStudents(academyId)
-      .then((rows) => {
+    Promise.all([listStudents(academyId), listGroups(academyId)])
+      .then(([rows, groupRows]) => {
         if (cancelled) return
         setStudents(rows)
+        setGroups(groupRows)
         setError(null)
       })
       .catch((err: unknown) => {
@@ -38,12 +45,13 @@ export function StudentsList() {
     }
   }, [academyId, attempt])
 
-  const visible = useMemo(() => {
-    const needle = normalizeForSearch(query.trim())
-    return (students ?? []).filter(
-      (s) => (showInactive || s.isActive) && (!needle || normalizeForSearch(fullName(s)).includes(needle)),
-    )
-  }, [students, query, showInactive])
+  const visible = useMemo(
+    () => filterStudents(students ?? [], groups, { query, groupId, level, showInactive }),
+    [students, groups, query, groupId, level, showInactive],
+  )
+  const levels = useMemo(() => distinctLevels(students ?? []), [students])
+  const groupNames = useMemo(() => groupNamesByStudent(groups), [groups])
+  const filtered = Boolean(query.trim() || groupId || level)
 
   const inactiveCount = students?.filter((s) => !s.isActive).length ?? 0
 
@@ -62,6 +70,35 @@ export function StudentsList() {
         placeholder="Buscar por nombre"
         aria-label="Buscar alumno por nombre"
       />
+      {students && students.length > 0 && (
+        <>
+          <StudentFilters
+            groups={groups}
+            levels={levels}
+            groupId={groupId}
+            level={level}
+            onGroupChange={setGroupId}
+            onLevelChange={setLevel}
+          />
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-lg font-semibold" aria-live="polite">
+              {visible.length === 1 ? '1 alumno' : `${visible.length} alumnos`}
+            </p>
+            {filtered && (
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setQuery('')
+                  setGroupId('')
+                  setLevel('')
+                }}
+              >
+                Quitar filtros
+              </Button>
+            )}
+          </div>
+        </>
+      )}
 
       {error && (
         <div role="alert" className="flex flex-col gap-3 rounded-md border-2 border-destructive p-3">
@@ -75,14 +112,14 @@ export function StudentsList() {
       {students?.length === 0 && <p className="text-muted-foreground">Todavía no hay alumnos. Añade el primero.</p>}
       {students && students.length > 0 && visible.length === 0 && (
         <p className="text-muted-foreground">
-          {query.trim() ? 'Ningún alumno coincide con la búsqueda.' : 'No hay alumnos activos.'}
+          {filtered ? 'Ningún alumno coincide con la búsqueda.' : 'No hay alumnos activos.'}
         </p>
       )}
 
       {visible.length > 0 && (
         <ul className="flex flex-col gap-3">
           {visible.map((student) => (
-            <StudentListItem key={student.id} student={student} />
+            <StudentListItem key={student.id} student={student} groupNames={groupNames.get(student.id) ?? []} />
           ))}
         </ul>
       )}

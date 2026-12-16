@@ -56,11 +56,12 @@ export function SettingsPage() {
           </Card>
         )}
 
-        {role === 'owner' && <OpeningHoursForm key={academy.id} academyId={academy.id} />}
+        {/* Sibling keys must differ: equal keys can make React render a card twice. */}
+        {role === 'owner' && <OpeningHoursForm key={`hours-${academy.id}`} academyId={academy.id} />}
 
-        {role === 'owner' && <CourtsSection key={academy.id} academyId={academy.id} />}
+        {role === 'owner' && <CourtsSection key={`courts-${academy.id}`} academyId={academy.id} />}
 
-        {role === 'owner' && <CoachesSection key={academy.id} academyId={academy.id} />}
+        {role === 'owner' && <CoachesSection key={`coaches-${academy.id}`} academyId={academy.id} />}
 
         <Card>
           <CardHeader>

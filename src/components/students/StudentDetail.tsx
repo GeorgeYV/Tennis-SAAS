@@ -5,7 +5,6 @@ import { useSession } from '@/app/useSession'
 import { ConfirmButton } from '@/components/common/ConfirmButton'
 import { StudentFamilySection } from '@/components/family/StudentFamilySection'
 import { StudentEvaluations } from '@/components/evaluations/StudentEvaluations'
-import { PageHeader } from '@/components/layout/PageHeader'
 import { StudentMatches } from '@/components/matches/StudentMatches'
 import { StudentNotes } from '@/components/notes/StudentNotes'
 import { Button } from '@/components/ui/button'
@@ -16,9 +15,9 @@ import { getStudent, setStudentActive, updateStudent, type Student, type Student
 
 import { StudentDetails } from './StudentDetails'
 import { StudentForm } from './StudentForm'
+import { StudentHeader } from './StudentHeader'
 import { StudentSectionTabs } from './StudentSectionTabs'
 import { toStudentSection } from './studentSections'
-import { fullName } from './studentFormat'
 
 // undefined = loading, null = not found.
 type Loaded = Student | null | undefined
@@ -108,7 +107,7 @@ export function StudentDetail({ studentId }: { studentId: string }) {
 
   return (
     <>
-      <PageHeader title={fullName(student)} description={student.isActive ? undefined : 'Alumno de baja'} />
+      <StudentHeader academyId={academyId} student={student} />
       {reloadError && (
         <div role="alert" className="mb-4 flex flex-col gap-3 rounded-md border-2 border-destructive p-3">
           <p className="font-semibold text-destructive">No se pudieron recargar los datos. {reloadError}</p>

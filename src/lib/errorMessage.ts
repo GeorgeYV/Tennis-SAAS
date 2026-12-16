@@ -5,6 +5,8 @@ export function toSpanishError(error: unknown): string {
   if (message.includes('Email not confirmed')) return 'Confirma tu correo antes de entrar. Revisa tu bandeja de entrada.'
   if (message.includes('User already registered')) return 'Ya existe una cuenta con ese correo. Inicia sesión.'
   if (message.includes('Password should be')) return 'La contraseña debe tener al menos 6 caracteres.'
+  if (message.includes('Failed to fetch') || message.includes('NetworkError') || message.includes('Load failed'))
+    return 'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.'
   if (message.includes('rate limit')) return 'Demasiados intentos. Espera unos minutos y vuelve a probar.'
   if (message.includes('exceeded the maximum allowed size')) return 'El archivo es demasiado grande (imágenes: máximo 2 MB; videos: máximo 50 MB).'
   if (message.includes('mime type')) return 'Formato no permitido. Imágenes: PNG, JPG o WebP. Videos: MP4, MOV, WebM o 3GP.'

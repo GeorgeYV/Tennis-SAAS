@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import type { Session } from '@supabase/supabase-js'
 
 import { applyBrandColor } from '@/lib/brandColor'
+import { toSpanishError } from '@/lib/errorMessage'
 import { getMyMembership, type Membership } from '@/services/academies'
 import { getSession, onSessionChange } from '@/services/auth'
 import { SessionContext } from './session-context'
@@ -9,6 +10,9 @@ import { SessionContext } from './session-context'
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [membership, setMembership] = useState<Membership | null>(null)
+  const [membershipError, setMembershipError] = useState<string | null>(null)
+  // Bumped by retryMembership to load the academy again after an error.
+  const [attempt, setAttempt] = useState(0)
   const [sessionReady, setSessionReady] = useState(false)
   // User id whose membership is currently loaded (undefined = nothing loaded yet).
   const [loadedFor, setLoadedFor] = useState<string | null | undefined>(undefined)
@@ -41,19 +45,23 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     let cancelled = false
     const request = userId ? getMyMembership(userId) : Promise.resolve(null)
     request
-      .catch((err) => {
-        console.error('Could not load academy membership', err)
-        return null
-      })
       .then((result) => {
         if (cancelled) return
         setMembership(result)
+        setMembershipError(null)
+        setLoadedFor(userId)
+      })
+      .catch((err: unknown) => {
+        if (cancelled) return
+        console.error('Could not load academy membership', err)
+        setMembership(null)
+        setMembershipError(toSpanishError(err))
         setLoadedFor(userId)
       })
     return () => {
       cancelled = true
     }
-  }, [sessionReady, userId])
+  }, [sessionReady, userId, attempt])
 
   useEffect(() => {
     applyBrandColor(membership?.academy.primaryColor ?? null)
@@ -61,10 +69,14 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   const loading = !sessionReady || loadedFor !== userId
   const refreshMembership = useCallback(() => loadMembership(userId), [loadMembership, userId])
+  const retryMembership = useCallback(() => {
+    setLoadedFor(undefined)
+    setAttempt((n) => n + 1)
+  }, [])
 
   const value = useMemo(
-    () => ({ loading, session, membership, refreshMembership }),
-    [loading, session, membership, refreshMembership],
+    () => ({ loading, session, membership, membershipError, retryMembership, refreshMembership }),
+    [loading, session, membership, membershipError, retryMembership, refreshMembership],
   )
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>

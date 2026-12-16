@@ -1,6 +1,7 @@
 import { Outlet, useMatches } from 'react-router'
 
 import { useSession } from '@/app/useSession'
+import { SubscriptionBanner } from '@/components/subscription/SubscriptionBanner'
 import { cn } from '@/lib/utils'
 import { getLogoUrl } from '@/services/academies'
 
@@ -24,6 +25,9 @@ export function AppLayout() {
       </header>
       {/* Bottom padding keeps content clear of the fixed bottom nav. */}
       <main className={cn('mx-auto w-full max-w-3xl flex-1 px-4 pt-4 pb-24', wide && 'lg:max-w-6xl')}>
+        {membership && membership.role !== 'player' && (
+          <SubscriptionBanner key={academy?.id} academyId={membership.academy.id} role={membership.role} />
+        )}
         <Outlet />
       </main>
       <BottomNav />

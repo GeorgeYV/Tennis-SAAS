@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Navigate } from 'react-router'
 
 import { useSession } from '@/app/useSession'
+import { ForgotPasswordForm } from '@/components/auth/ForgotPasswordForm'
 import { AuthLayout } from '@/components/layout/AuthLayout'
 import { FullScreenLoader } from '@/components/layout/FullScreenLoader'
 import { Button } from '@/components/ui/button'
@@ -11,7 +12,7 @@ import { Label } from '@/components/ui/label'
 import { toSpanishError } from '@/lib/errorMessage'
 import { signIn, signUp } from '@/services/auth'
 
-type Mode = 'login' | 'signup'
+type Mode = 'login' | 'signup' | 'forgot'
 
 export function LoginPage() {
   const { loading, session } = useSession()
@@ -56,6 +57,14 @@ export function LoginPage() {
 
   const isLogin = mode === 'login'
 
+  if (mode === 'forgot') {
+    return (
+      <AuthLayout>
+        <ForgotPasswordForm initialEmail={email} onBack={() => setMode('login')} />
+      </AuthLayout>
+    )
+  }
+
   return (
     <AuthLayout>
       <Card>
@@ -91,6 +100,19 @@ export function LoginPage() {
                 required
               />
               {!isLogin && <p className="text-sm text-muted-foreground">Mínimo 6 caracteres.</p>}
+              {isLogin && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setError(null)
+                    setNotice(null)
+                    setMode('forgot')
+                  }}
+                  className="min-h-11 self-start font-semibold text-primary underline underline-offset-4"
+                >
+                  ¿Olvidaste tu contraseña?
+                </button>
+              )}
             </div>
 
             {error && (

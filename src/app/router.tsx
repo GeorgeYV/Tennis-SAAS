@@ -20,6 +20,7 @@ import { NewDrillPage } from '@/pages/NewDrillPage'
 import { NewEvaluationPage } from '@/pages/NewEvaluationPage'
 import { NewGroupPage } from '@/pages/NewGroupPage'
 import { NewMatchPage } from '@/pages/NewMatchPage'
+import { NewPasswordPage } from '@/pages/NewPasswordPage'
 import { NewSessionPage } from '@/pages/NewSessionPage'
 import { NewStudentPage } from '@/pages/NewStudentPage'
 import { NewVideoPage } from '@/pages/NewVideoPage'
@@ -34,6 +35,7 @@ import { VideoComparePage } from '@/pages/VideoComparePage'
 
 export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
+  { path: '/nueva-contrasena', element: <NewPasswordPage /> },
   {
     path: '/crear-academia',
     element: (

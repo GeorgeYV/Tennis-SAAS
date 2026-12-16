@@ -9,10 +9,12 @@ import { useSessionOptions } from '@/components/sessions/useSessionOptions'
 import { todayIsoDate } from '@/components/students/studentFormat'
 import { Button } from '@/components/ui/button'
 import { toSpanishError } from '@/lib/errorMessage'
+import { countMarksBySession } from '@/services/attendance'
 import { createSession, findSessionAt, listSessionsOn, type TrainingSession } from '@/services/sessions'
 
 import { ClassCard } from './ClassCard'
 import { buildTodayClasses, type TodayClass } from './buildTodayClasses'
+import { classPhases, currentTime } from './classPhase'
 
 // Today's classes from planned sessions and the groups' weekly schedules.
 // Coaches see their own classes first, with a switch to see all of them.
@@ -23,8 +25,10 @@ export function TodayClasses() {
   const [today, setToday] = useState(() => todayIsoDate())
   const { options, error: optionsError, retry: retryOptions } = useSessionOptions(academyId)
   // Kept with its date, so a list from yesterday is never shown as today's.
-  const [loaded, setLoaded] = useState<{ date: string; rows: TrainingSession[] } | null>(null)
+  const [loaded, setLoaded] = useState<{ date: string; rows: TrainingSession[]; marks: Map<string, number> } | null>(null)
   const sessions = loaded?.date === today ? loaded.rows : null
+  // Current HH:MM, so the class in progress is highlighted as time passes.
+  const [now, setNow] = useState(() => currentTime())
   const [error, setError] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
   const [showAll, setShowAll] = useState(false)
@@ -37,6 +41,7 @@ export function TodayClasses() {
     function refreshDate() {
       const now = todayIsoDate()
       setToday((prev) => (prev === now ? prev : now))
+      setNow(currentTime())
     }
     const timer = window.setInterval(refreshDate, 60_000)
     document.addEventListener('visibilitychange', refreshDate)
@@ -52,9 +57,10 @@ export function TodayClasses() {
     if (!academyId) return
     let cancelled = false
     listSessionsOn(academyId, today)
-      .then((rows) => {
+      .then(async (rows) => ({ rows, marks: await countMarksBySession(rows.map((row) => row.id)) }))
+      .then(({ rows, marks }) => {
         if (cancelled) return
-        setLoaded({ date: today, rows })
+        setLoaded({ date: today, rows, marks })
         setError(null)
       })
       .catch((err: unknown) => {
@@ -73,6 +79,8 @@ export function TodayClasses() {
   const isCoach = membership.role === 'coach'
   const mine = all.filter((c) => c.coachMembershipId === membership.id)
   const visible = isCoach && !showAll ? mine : all
+  const phases = classPhases(visible, now)
+  const groupSize = new Map(options.groups.map((g) => [g.id, g.studentIds.length]))
 
   // Opens the class, creating its session first if it only had a slot.
   async function start(item: TodayClass) {
@@ -133,6 +141,10 @@ export function TodayClasses() {
             key={item.key}
             item={item}
             courtName={findCourtName(options.courts, item.courtId)}
+            phase={phases.get(item.key) ?? 'later'}
+            now={now}
+            marked={(item.session && loaded?.marks.get(item.session.id)) || 0}
+            total={groupSize.get(item.groupId) ?? 0}
             busy={startingKey !== null}
             onStart={() => void start(item)}
           />

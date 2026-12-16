@@ -8,7 +8,7 @@ export function currentTime(date = new Date()): string {
 }
 
 // Classes are sorted by start time. Only the first class still to start is
-// "next", so the coach sees at a glance which card comes up.
+// "next" ("Próxima · en 40 min"), so the coach sees which class comes up.
 export function classPhases(classes: TodayClass[], now: string): Map<string, ClassPhase> {
   const phases = new Map<string, ClassPhase>()
   let nextFound = false
@@ -21,4 +21,18 @@ export function classPhases(classes: TodayClass[], now: string): Map<string, Cla
     } else phases.set(item.key, 'later')
   }
   return phases
+}
+
+function toMinutes(time: string): number {
+  const [hours, minutes] = time.split(':').map(Number)
+  return hours * 60 + minutes
+}
+
+// "en 40 min", "en 2 h", "en 1 h 15 min": time left until a class starts.
+export function timeUntil(now: string, start: string): string {
+  const left = Math.max(0, toMinutes(start) - toMinutes(now))
+  if (left < 60) return `en ${left} min`
+  const hours = Math.floor(left / 60)
+  const minutes = left % 60
+  return minutes === 0 ? `en ${hours} h` : `en ${hours} h ${minutes} min`
 }

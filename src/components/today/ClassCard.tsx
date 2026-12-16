@@ -4,12 +4,14 @@ import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
 import type { TodayClass } from './buildTodayClasses'
-import type { ClassPhase } from './classPhase'
+import { timeUntil, type ClassPhase } from './classPhase'
 
 type ClassCardProps = {
   item: TodayClass
   courtName: string | null
   phase: ClassPhase
+  // Current HH:MM, for the time left until the next class.
+  now: string
   // Students with an attendance mark, and the group's size.
   marked: number
   total: number
@@ -19,7 +21,7 @@ type ClassCardProps = {
 
 const BADGES: Partial<Record<ClassPhase, { label: string; className: string }>> = {
   now: { label: 'En curso', className: 'bg-primary text-primary-foreground' },
-  next: { label: 'Siguiente', className: 'border-2 border-primary text-primary' },
+  next: { label: 'Próxima', className: 'border-2 border-primary text-primary' },
   done: { label: 'Terminada', className: 'bg-muted text-muted-foreground' },
 }
 
@@ -30,7 +32,7 @@ function actionLabel(phase: ClassPhase, marked: number, count: string): string {
 
 // Large card: time, court and group, with a direct button to open the class.
 // The current class stands out; finished ones step back.
-export function ClassCard({ item, courtName, phase, marked, total, busy, onStart }: ClassCardProps) {
+export function ClassCard({ item, courtName, phase, now, marked, total, busy, onStart }: ClassCardProps) {
   const planned = item.session ? item.session.blocks.length > 0 : false
   const badge = BADGES[phase]
   const count = `${marked}/${Math.max(total, marked)}`
@@ -46,7 +48,9 @@ export function ClassCard({ item, courtName, phase, marked, total, busy, onStart
       )}
     >
       {badge && (
-        <span className={cn('self-start rounded-full px-3 py-1 text-sm font-bold', badge.className)}>{badge.label}</span>
+        <span className={cn('self-start rounded-full px-3 py-1 text-sm font-bold', badge.className)}>
+          {phase === 'next' ? `${badge.label} · ${timeUntil(now, item.startTime)}` : badge.label}
+        </span>
       )}
       <div className="flex items-baseline justify-between gap-3">
         <p className="text-2xl font-bold tabular-nums">

@@ -142,6 +142,7 @@ export function TodayClasses() {
             item={item}
             courtName={findCourtName(options.courts, item.courtId)}
             phase={phases.get(item.key) ?? 'later'}
+            now={now}
             marked={(item.session && loaded?.marks.get(item.session.id)) || 0}
             total={groupSize.get(item.groupId) ?? 0}
             busy={startingKey !== null}

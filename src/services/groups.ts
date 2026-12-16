@@ -109,6 +109,22 @@ export async function getGroup(academyId: string, groupId: string): Promise<Grou
   return data ? toGroup(data as GroupRow) : null
 }
 
+export type GroupRef = Pick<Group, 'id' | 'name'>
+
+// Active groups a student belongs to, by name. RLS: staff only.
+export async function listStudentGroups(academyId: string, studentId: string): Promise<GroupRef[]> {
+  const { data, error } = await supabase
+    .from('groups')
+    .select('id, name, group_students!inner(student_id)')
+    .eq('academy_id', academyId)
+    .eq('is_active', true)
+    .eq('group_students.student_id', studentId)
+  if (error) throw error
+  return (data as { id: string; name: string }[])
+    .map((row) => ({ id: row.id, name: row.name }))
+    .sort((a, b) => nameCollator.compare(a.name, b.name))
+}
+
 // Owners and coaches can lead a group.
 export async function listGroupCoaches(academyId: string): Promise<GroupCoach[]> {
   const { data, error } = await supabase

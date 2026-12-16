@@ -137,9 +137,9 @@ export function MyStudentDetail({ studentId }: { studentId: string }) {
         title={`${student.firstName} ${student.lastName}`}
         description={student.isActive ? (student.level ?? undefined) : 'De baja en la academia'}
       />
-      <MyStudentSchedule slots={slots} />
+      {/* Progress (where the "Nuevo" badges are) comes first, then matches, schedule and attendance. */}
       {feedError && (
-        <div role="alert" className="mt-8 flex flex-col gap-3 rounded-md border-2 border-destructive p-3">
+        <div role="alert" className="flex flex-col gap-3 rounded-md border-2 border-destructive p-3">
           <p className="font-semibold text-destructive">No se pudo cargar el progreso. {feedError}</p>
           <Button variant="outline" onClick={() => void reload()}>
             Reintentar
@@ -147,13 +147,14 @@ export function MyStudentDetail({ studentId }: { studentId: string }) {
         </div>
       )}
       {feed && (
-        <>
+        <div className="[&>section:first-child]:mt-0">
           <MyStudentEvaluations evaluations={feed.evaluations} previousVisit={feed.previousVisit} />
           <MyStudentNotes notes={feed.notes} previousVisit={feed.previousVisit} />
           <MyStudentVideos studentId={studentId} videos={feed.videos} previousVisit={feed.previousVisit} />
-        </>
+        </div>
       )}
       <StudentMatches academyId={academyId} studentId={studentId} canCreate={student.isActive} basePath={`/mi-alumno/${studentId}`} />
+      <MyStudentSchedule slots={slots} />
       <MyStudentAttendance marks={marks} />
     </>
   )

@@ -10,12 +10,12 @@ type Step = { done: boolean; title: string; hint: string; to: string; optional?:
 
 function stepsFor(progress: SetupProgress): Step[] {
   return [
-    { done: progress.courts > 0, title: 'Añade tus canchas', hint: 'En Ajustes → Canchas.', to: '/ajustes' },
+    { done: progress.courts > 0, title: 'Añade tus canchas', hint: 'En Ajustes → Canchas.', to: '/ajustes?seccion=canchas' },
     {
       done: progress.coaches > 0,
       title: 'Invita a tus entrenadores',
       hint: 'En Ajustes → Entrenadores. Si das las clases tú, puedes saltarlo.',
-      to: '/ajustes',
+      to: '/ajustes?seccion=entrenadores',
       optional: true,
     },
     { done: progress.students > 0, title: 'Registra a tus alumnos', hint: 'Con los datos del padre o tutor.', to: '/alumnos/nuevo' },

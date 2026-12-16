@@ -43,7 +43,7 @@ export function SubscriptionBanner({ academyId, role }: { academyId: string; rol
         {role === 'owner' && (
           <>
             {' '}
-            <Link to="/ajustes" className="underline">
+            <Link to="/ajustes?seccion=suscripcion" className="underline">
               Ir a Ajustes
             </Link>
           </>

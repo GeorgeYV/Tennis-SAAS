@@ -21,10 +21,14 @@ export function SessionListItem({ session, options }: { session: TrainingSession
         className="flex min-h-16 items-center gap-3 rounded-lg border-2 p-4 hover:bg-accent"
       >
         <div className="min-w-0 flex-1">
-          <p className="truncate text-lg font-bold">{groupName}</p>
-          <p className="truncate text-muted-foreground">
-            {formatSessionDate(session.date)} · {session.startTime}–{session.endTime}
-          </p>
+          {/* The time never gets cut off: a long group name gives way first. */}
+          <div className="flex items-baseline gap-3">
+            <p className="min-w-0 flex-1 truncate text-lg font-bold">{groupName}</p>
+            <p className="shrink-0 text-lg font-bold tabular-nums">
+              {session.startTime}–{session.endTime}
+            </p>
+          </div>
+          <p className="text-muted-foreground">{formatSessionDate(session.date)}</p>
           <p className="truncate text-muted-foreground">{[court, plan].filter(Boolean).join(' · ')}</p>
         </div>
         <ChevronRight className="size-6 shrink-0 text-muted-foreground" aria-hidden />

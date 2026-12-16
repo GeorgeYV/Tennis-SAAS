@@ -87,7 +87,7 @@ export function SubscriptionCard({ academyId }: { academyId: string }) {
                 <>
                   {' '}
                   · Tu plan: <span className="font-semibold">{currentPlan.name}</span>,{' '}
-                  {formatPrice(currentPlan.monthlyPricePen)} al mes.
+                  {formatPrice(currentPlan.monthlyPriceUsd)} al mes.
                 </>
               )}
             </p>
@@ -110,7 +110,7 @@ export function SubscriptionCard({ academyId }: { academyId: string }) {
                     {plan.name}
                     {isCurrent && <span className="sr-only"> (tu plan)</span>}
                   </span>
-                  <span className="font-semibold whitespace-nowrap">{formatPrice(plan.monthlyPricePen)} / mes</span>
+                  <span className="font-semibold whitespace-nowrap">{formatPrice(plan.monthlyPriceUsd)} / mes</span>
                 </li>
               )
             })}

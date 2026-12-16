@@ -1,7 +1,7 @@
 // How academies pay while there are no online payments. Edit these texts
-// with your own details (for example your Yape number or bank account).
+// with your own details (for example your Deuna details or bank account).
 export const PAYMENT_STEPS = [
-  'Paga el mes por transferencia bancaria o Yape.',
+  'Paga el mes por transferencia bancaria o Deuna.',
   'Envía el comprobante junto con el código de tu academia (aparece abajo).',
   'Activamos tu plan en menos de 24 horas.',
 ]

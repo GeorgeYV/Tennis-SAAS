@@ -17,7 +17,7 @@ export type SubscriptionPlan = {
   name: string
   // Highest number of active students covered; null = no limit.
   maxStudents: number | null
-  monthlyPricePen: number
+  monthlyPriceUsd: number
 }
 
 type SubscriptionRow = {
@@ -48,14 +48,14 @@ export async function getSubscription(academyId: string): Promise<Subscription |
 export async function listPlans(): Promise<SubscriptionPlan[]> {
   const { data, error } = await supabase
     .from('subscription_plans')
-    .select('id, name, max_students, monthly_price_pen')
+    .select('id, name, max_students, monthly_price_usd')
     .order('sort_order', { ascending: true })
   if (error) throw error
   return data.map((row) => ({
     id: row.id as string,
     name: row.name as string,
     maxStudents: row.max_students as number | null,
-    monthlyPricePen: Number(row.monthly_price_pen),
+    monthlyPriceUsd: Number(row.monthly_price_usd),
   }))
 }
 

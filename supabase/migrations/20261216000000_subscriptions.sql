@@ -14,16 +14,16 @@ create table public.subscription_plans (
   name text not null check (char_length(btrim(name)) between 1 and 60),
   -- Highest number of active students the plan covers; null = no limit.
   max_students integer check (max_students is null or max_students > 0),
-  monthly_price_pen numeric(10, 2) not null check (monthly_price_pen >= 0),
+  monthly_price_usd numeric(10, 2) not null check (monthly_price_usd >= 0),
   sort_order smallint not null default 0
 );
 
--- Example prices in soles. Change them with UPDATE in the SQL Editor.
-insert into public.subscription_plans (id, name, max_students, monthly_price_pen, sort_order) values
-  ('up_to_30', 'Hasta 30 alumnos', 30, 99, 1),
-  ('up_to_80', 'De 31 a 80 alumnos', 80, 179, 2),
-  ('up_to_150', 'De 81 a 150 alumnos', 150, 279, 3),
-  ('unlimited', 'Más de 150 alumnos', null, 399, 4);
+-- Example prices in US dollars (Ecuador). Change them with UPDATE in the SQL Editor.
+insert into public.subscription_plans (id, name, max_students, monthly_price_usd, sort_order) values
+  ('up_to_30', 'Hasta 30 alumnos', 30, 29, 1),
+  ('up_to_80', 'De 31 a 80 alumnos', 80, 49, 2),
+  ('up_to_150', 'De 81 a 150 alumnos', 150, 79, 3),
+  ('unlimited', 'Más de 150 alumnos', null, 119, 4);
 
 alter table public.subscription_plans enable row level security;
 

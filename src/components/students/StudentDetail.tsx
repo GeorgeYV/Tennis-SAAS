@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useSearchParams } from 'react-router'
 
 import { useSession } from '@/app/useSession'
 import { ConfirmButton } from '@/components/common/ConfirmButton'
@@ -15,6 +16,8 @@ import { getStudent, setStudentActive, updateStudent, type Student, type Student
 
 import { StudentDetails } from './StudentDetails'
 import { StudentForm } from './StudentForm'
+import { StudentSectionTabs } from './StudentSectionTabs'
+import { toStudentSection } from './studentSections'
 import { fullName } from './studentFormat'
 
 // undefined = loading, null = not found.
@@ -24,6 +27,8 @@ export function StudentDetail({ studentId }: { studentId: string }) {
   const { membership } = useSession()
   const academyId = membership?.academy.id ?? ''
   const isOwner = membership?.role === 'owner'
+  const [searchParams] = useSearchParams()
+  const section = toStudentSection(searchParams.get('seccion'))
   const [student, setStudent] = useState<Loaded>(undefined)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [reloadError, setReloadError] = useState<string | null>(null)
@@ -112,28 +117,36 @@ export function StudentDetail({ studentId }: { studentId: string }) {
           </Button>
         </div>
       )}
-      <Card>
-        <CardContent className="flex flex-col gap-5">
-          {editing ? (
-            <StudentForm initial={student} submitLabel="Guardar cambios" onSubmit={handleSave} onCancel={() => setEditing(false)} />
-          ) : (
-            <>
-              <StudentDetails student={student} />
-              <Button size="lg" onClick={() => setEditing(true)} disabled={busy}>
-                Editar datos
-              </Button>
-            </>
-          )}
-        </CardContent>
-      </Card>
+      {!editing && <StudentSectionTabs studentId={studentId} current={section} />}
+      {section === 'ficha' && (
+        <Card>
+          <CardContent className="flex flex-col gap-5">
+            {editing ? (
+              <StudentForm initial={student} submitLabel="Guardar cambios" onSubmit={handleSave} onCancel={() => setEditing(false)} />
+            ) : (
+              <>
+                <StudentDetails student={student} />
+                <Button size="lg" onClick={() => setEditing(true)} disabled={busy}>
+                  Editar datos
+                </Button>
+              </>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
-      {!editing && <StudentEvaluations academyId={academyId} studentId={studentId} canCreate={student.isActive} />}
-      {!editing && <StudentMatches academyId={academyId} studentId={studentId} canCreate={student.isActive} basePath={`/alumnos/${studentId}`} />}
-      {!editing && <StudentVideos academyId={academyId} studentId={studentId} canCreate={student.isActive} />}
-      {!editing && <StudentNotes academyId={academyId} studentId={studentId} canWrite={student.isActive} />}
-      {!editing && <StudentFamilySection academyId={academyId} studentId={studentId} canInvite={student.isActive} />}
+      {/* Sections keep their own top margin when stacked elsewhere; not under the tabs. */}
+      <div className="[&>section]:mt-0">
+        {section === 'progreso' && <StudentEvaluations academyId={academyId} studentId={studentId} canCreate={student.isActive} />}
+        {section === 'partidos' && (
+          <StudentMatches academyId={academyId} studentId={studentId} canCreate={student.isActive} basePath={`/alumnos/${studentId}`} />
+        )}
+        {section === 'videos' && <StudentVideos academyId={academyId} studentId={studentId} canCreate={student.isActive} />}
+        {section === 'notas' && <StudentNotes academyId={academyId} studentId={studentId} canWrite={student.isActive} />}
+        {section === 'familia' && <StudentFamilySection academyId={academyId} studentId={studentId} canInvite={student.isActive} />}
+      </div>
 
-      {isOwner && !editing && (
+      {isOwner && section === 'ficha' && !editing && (
         <div className="mt-8 flex flex-col gap-3">
           {actionError && (
             <p role="alert" className="rounded-md border-2 border-destructive p-3 font-semibold text-destructive">

@@ -5,6 +5,7 @@ import { useSession } from '@/app/useSession'
 import { ConfirmButton } from '@/components/common/ConfirmButton'
 import { PageHeader } from '@/components/layout/PageHeader'
 import { LoadError } from '@/components/sessions/LoadError'
+import { studentSectionPath } from '@/components/students/studentSections'
 import { Card, CardContent } from '@/components/ui/card'
 import { toSpanishError } from '@/lib/errorMessage'
 import { deleteEvaluation, getEvaluation, updateEvaluation, type Evaluation, type EvaluationInput } from '@/services/evaluations'
@@ -36,7 +37,7 @@ export function EvaluationDetail({ studentId, evaluationId }: EvaluationDetailPr
     alreadyPublished ? 'Esta evaluación ya se había publicado antes y no se puede editar: los últimos cambios no se guardaron.' : null,
   )
   const [deleting, setDeleting] = useState(false)
-  const studentPath = `/alumnos/${studentId}`
+  const studentPath = studentSectionPath(studentId, 'progreso')
 
   const load = useCallback(
     (isCurrent: () => boolean = () => true) => {

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router'
 
 import { useSession } from '@/app/useSession'
+import { studentSectionPath } from '@/components/students/studentSections'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -22,7 +23,7 @@ export function NewVideoForm({ studentId }: { studentId: string }) {
   const [recordedOn, setRecordedOn] = useState(() => toIsoDate(new Date()))
   const [error, setError] = useState<string | null>(null)
   const [uploading, setUploading] = useState(false)
-  const studentPath = `/alumnos/${studentId}`
+  const studentPath = studentSectionPath(studentId, 'videos')
 
   // Lets a slow upload skip navigation if the user already left.
   const mounted = useRef(true)

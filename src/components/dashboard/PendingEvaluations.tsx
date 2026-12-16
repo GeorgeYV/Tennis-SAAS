@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 
+import { studentSectionPath } from '@/components/students/studentSections'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import type { PendingEvaluation } from '@/services/dashboard'
 
@@ -28,7 +29,7 @@ export function PendingEvaluations({ total, students }: PendingEvaluationsProps)
             {students.map((student) => (
               <li key={student.id} className="border-t-2 first:border-t-0">
                 <Link
-                  to={`/alumnos/${student.id}`}
+                  to={studentSectionPath(student.id, 'progreso')}
                   className="flex min-h-12 items-center justify-between gap-3 py-2 text-lg font-semibold"
                 >
                   <span className="truncate">{student.name}</span>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 import { useSession } from '@/app/useSession'
 import { findCourtName } from '@/components/groups/groupFormat'
@@ -15,6 +15,7 @@ import { listStudentNames, type StudentName } from '@/services/students'
 
 import { AttendanceList } from './AttendanceList'
 import { DayPlan } from './DayPlan'
+import { FinishClass } from './FinishClass'
 
 type Loaded = {
   session: TrainingSession | null
@@ -34,6 +35,8 @@ export function ClassView({ sessionId }: { sessionId: string }) {
   const [error, setError] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
   const [tab, setTab] = useState<Tab>('attendance')
+  const [progress, setProgress] = useState({ unmarked: 0, busy: false })
+  const onProgress = useCallback((unmarked: number, busy: boolean) => setProgress({ unmarked, busy }), [])
 
   useEffect(() => {
     let cancelled = false
@@ -81,11 +84,12 @@ export function ClassView({ sessionId }: { sessionId: string }) {
       </div>
       {/* Both tabs stay mounted so marks are not lost when switching. */}
       <div hidden={tab !== 'attendance'}>
-        <AttendanceList academyId={academyId} sessionId={session.id} students={roster} initial={data.attendance} />
+        <AttendanceList academyId={academyId} sessionId={session.id} students={roster} initial={data.attendance} onProgress={onProgress} />
       </div>
       <div hidden={tab !== 'plan'}>
         <DayPlan session={session} drills={data.drills} />
       </div>
+      <FinishClass unmarked={progress.unmarked} busy={progress.busy} />
     </>
   )
 }

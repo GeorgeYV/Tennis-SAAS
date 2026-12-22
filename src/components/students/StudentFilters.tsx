@@ -2,7 +2,7 @@ import { Label } from '@/components/ui/label'
 import { NativeSelect } from '@/components/ui/native-select'
 import type { Group } from '@/services/groups'
 
-import { NO_GROUP } from './studentFilters'
+import { NO_GROUP } from './filterStudents'
 
 type StudentFiltersProps = {
   groups: Group[]

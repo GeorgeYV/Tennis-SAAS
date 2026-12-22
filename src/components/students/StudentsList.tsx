@@ -11,7 +11,7 @@ import { listStudents, type Student } from '@/services/students'
 
 import { StudentFilters } from './StudentFilters'
 import { StudentListItem } from './StudentListItem'
-import { distinctLevels, filterStudents, groupNamesByStudent } from './studentFilters'
+import { distinctLevels, filterStudents, groupNamesByStudent } from './filterStudents'
 
 // Student list with search, group and level filters, and a toggle for
 // deactivated students.

@@ -3,14 +3,15 @@ import { NavLink } from 'react-router'
 import { cn } from '@/lib/utils'
 
 const TABS = [
-  { to: '/entrenamientos', label: 'Sesiones', end: true },
+  { to: '/entrenamientos', label: 'Calendario', end: true },
+  { to: '/entrenamientos/sesiones', label: 'Sesiones', end: false },
   { to: '/entrenamientos/ejercicios', label: 'Ejercicios', end: false },
 ]
 
-// Switches between training sessions and the drill library.
+// Switches between the calendar, training sessions and the drill library.
 export function TrainingsTabs() {
   return (
-    <nav aria-label="Secciones de entrenamientos" className="mb-4 grid grid-cols-2 gap-2 rounded-lg border-2 p-1">
+    <nav aria-label="Secciones de entrenamientos" className="mb-4 grid grid-cols-3 gap-2 rounded-lg border-2 p-1">
       {TABS.map((tab) => (
         <NavLink
           key={tab.to}

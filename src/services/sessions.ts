@@ -94,6 +94,30 @@ export async function listSessions(
   return (data as SessionRow[]).map(toSession)
 }
 
+// The API returns at most this many rows per request.
+const PAGE_SIZE = 1000
+
+// All sessions between two dates (YYYY-MM-DD, both included), earliest first.
+// Read in pages, so a busy month is never silently cut short.
+export async function listSessionsBetween(academyId: string, from: string, to: string): Promise<TrainingSession[]> {
+  const rows: SessionRow[] = []
+  for (;;) {
+    const { data, error } = await supabase
+      .from('training_sessions')
+      .select(SESSION_COLUMNS)
+      .eq('academy_id', academyId)
+      .gte('session_date', from)
+      .lte('session_date', to)
+      .order('session_date')
+      .order('start_time')
+      .order('id')
+      .range(rows.length, rows.length + PAGE_SIZE - 1)
+    if (error) throw error
+    rows.push(...(data as SessionRow[]))
+    if (data.length < PAGE_SIZE) return rows.map(toSession)
+  }
+}
+
 // All sessions on one date (YYYY-MM-DD), earliest first.
 export async function listSessionsOn(academyId: string, date: string): Promise<TrainingSession[]> {
   const { data, error } = await supabase

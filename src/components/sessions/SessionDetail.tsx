@@ -15,6 +15,7 @@ import { LoadError } from './LoadError'
 import { PlanBuilder } from './PlanBuilder'
 import { SessionForm } from './SessionForm'
 import { formatSessionDate } from './sessionFormat'
+import { useReturnPath } from './useReturnPath'
 import { useSessionOptions } from './useSessionOptions'
 
 // undefined = loading, null = not found.
@@ -24,6 +25,7 @@ export function SessionDetail({ sessionId }: { sessionId: string }) {
   const { membership } = useSession()
   const academyId = membership?.academy.id ?? ''
   const navigate = useNavigate()
+  const back = useReturnPath()
   const { options, error: optionsError, retry: retryOptions } = useSessionOptions(academyId)
   const [session, setSession] = useState<Loaded>(undefined)
   const [drills, setDrills] = useState<Drill[] | null>(null)
@@ -88,7 +90,7 @@ export function SessionDetail({ sessionId }: { sessionId: string }) {
     setBusy(true)
     try {
       await deleteSession(academyId, current.id)
-      navigate('/entrenamientos', { replace: true })
+      navigate(back.to, { replace: true })
     } catch (err) {
       setActionError(toSpanishError(err))
       setBusy(false)

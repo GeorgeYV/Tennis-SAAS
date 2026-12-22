@@ -2,6 +2,7 @@ import { createBrowserRouter } from 'react-router'
 
 import { AppLayout } from '@/components/layout/AppLayout'
 import { RequireAuth } from '@/components/layout/RequireAuth'
+import { CalendarPage } from '@/pages/CalendarPage'
 import { ClassPage } from '@/pages/ClassPage'
 import { CreateAcademyPage } from '@/pages/CreateAcademyPage'
 import { DashboardPage } from '@/pages/DashboardPage'
@@ -66,7 +67,8 @@ export const router = createBrowserRouter([
       { path: 'alumnos/grupos', element: <GroupsPage /> },
       { path: 'alumnos/grupos/nuevo', element: <NewGroupPage /> },
       { path: 'alumnos/grupos/:groupId', element: <GroupDetailPage /> },
-      { path: 'entrenamientos', element: <TrainingsPage /> },
+      { path: 'entrenamientos', element: <CalendarPage />, handle: { wide: true } },
+      { path: 'entrenamientos/sesiones', element: <TrainingsPage /> },
       { path: 'entrenamientos/sesiones/nueva', element: <NewSessionPage /> },
       { path: 'entrenamientos/sesiones/:sessionId', element: <SessionDetailPage />, handle: { wide: true } },
       { path: 'entrenamientos/ejercicios', element: <DrillsPage /> },

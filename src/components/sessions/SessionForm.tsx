@@ -17,19 +17,22 @@ type SessionFormProps = {
   options: SessionOptions
   // Editing keeps the group fixed; creating lets the user pick it.
   initial?: NewSessionInput
+  // Starting values of a new session, all of them still editable.
+  defaults?: NewSessionInput
   submitLabel: string
   onSubmit: (values: NewSessionInput) => Promise<void>
   onCancel?: () => void
 }
 
-export function SessionForm({ options, initial, submitLabel, onSubmit, onCancel }: SessionFormProps) {
+export function SessionForm({ options, initial, defaults, submitLabel, onSubmit, onCancel }: SessionFormProps) {
   const editing = initial !== undefined
-  const [groupId, setGroupId] = useState(initial?.groupId ?? '')
-  const [date, setDate] = useState(initial?.date ?? todayIsoDate())
-  const [startTime, setStartTime] = useState(initial?.startTime ?? '')
-  const [endTime, setEndTime] = useState(initial?.endTime ?? '')
-  const [courtId, setCourtId] = useState(initial?.courtId ?? '')
-  const [coachId, setCoachId] = useState(initial?.coachMembershipId ?? '')
+  const start = initial ?? defaults
+  const [groupId, setGroupId] = useState(start?.groupId ?? '')
+  const [date, setDate] = useState(start?.date ?? todayIsoDate())
+  const [startTime, setStartTime] = useState(start?.startTime ?? '')
+  const [endTime, setEndTime] = useState(start?.endTime ?? '')
+  const [courtId, setCourtId] = useState(start?.courtId ?? '')
+  const [coachId, setCoachId] = useState(start?.coachMembershipId ?? '')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
